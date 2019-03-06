@@ -883,7 +883,7 @@ class BertQA(BaseEstimator):
         if n_gpu > 0:
             torch.cuda.manual_seed_all(self.seed)
 
-        if os.path.exists(self.output_dir) and os.listdir(self.output_dir) and self.do_train:
+        if os.path.exists(self.output_dir) and os.listdir(self.output_dir):
             raise ValueError("Output directory () already exists and is not empty.")
         if not os.path.exists(self.output_dir):
             os.makedirs(self.output_dir)
