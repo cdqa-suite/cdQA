@@ -16,14 +16,15 @@ dump(article_vectorizer, 'models/article_vectorizer.joblib')
 dump(article_tfidf_matrix, 'models/article_tfidf_matrix.joblib')
 
 # train document reader
-train_processor = BertProcessor(bert_model='bert-base-uncased', is_training=True)
+train_processor = BertProcessor(bert_model='bert-base-uncased', do_lower_case=True, is_training=True)
 train_examples, train_features = train_processor.fit_transform(X='data/train-v1.1.json')
 
 model = BertQA(bert_model='bert-base-uncased',
-               custom_weights=False,
                train_batch_size=12,
                learning_rate=3e-5,
                num_train_epochs=2,
+               do_lower_case=True,
+               fp16=True,
                output_dir='models/bert_qa_squad_v1.1_sklearn')
 
 model.fit(X=(train_examples, train_features))
