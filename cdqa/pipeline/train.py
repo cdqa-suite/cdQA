@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 from ast import literal_eval
 from joblib import dump
@@ -23,8 +24,8 @@ model = BertQA(bert_model='bert-base-uncased',
                train_batch_size=12,
                learning_rate=3e-5,
                num_train_epochs=2,
-               output_dir='logs/bert_qa_squad_v1.1_sklearn')
+               output_dir='models/bert_qa_squad_v1.1_sklearn')
 
 model.fit(X=(train_examples, train_features))
 
-dump(model, 'model.joblib')
+dump(model, os.path.join(model.output_dir, 'bert_qa_squad_v1.1_sklearn.joblib'))
