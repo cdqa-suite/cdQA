@@ -32,7 +32,7 @@ import torch
 from torch.utils.data import (DataLoader, RandomSampler, SequentialSampler,
                               TensorDataset)
 from torch.utils.data.distributed import DistributedSampler
-from tqdm.auto import tqdm, trange
+from tqdm.autonotebook import tqdm, trange
 
 from pytorch_pretrained_bert.file_utils import PYTORCH_PRETRAINED_BERT_CACHE
 from pytorch_pretrained_bert.modeling import BertForQuestionAnswering, BertConfig, WEIGHTS_NAME, CONFIG_NAME
@@ -947,9 +947,9 @@ class BertQA(BaseEstimator):
                                 bias_correction=False,
                                 max_grad_norm=1.0)
             if self.loss_scale == 0:
-                optimizer = FP16_Optimizer(optimizer, dynamic_loss_scale=True)
+                optimizer = FP16_Optimizer(optimizer, dynamic_loss_scale=True, verbose=False)
             else:
-                optimizer = FP16_Optimizer(optimizer, static_loss_scale=self.loss_scale)
+                optimizer = FP16_Optimizer(optimizer, static_loss_scale=self.loss_scale, verbose=False)
         else:
             optimizer = BertAdam(optimizer_grouped_parameters,
                                 lr=self.learning_rate,
