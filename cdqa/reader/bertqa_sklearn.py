@@ -781,6 +781,46 @@ def _compute_softmax(scores):
 from sklearn.base import BaseEstimator, TransformerMixin
 
 class BertProcessor(BaseEstimator, TransformerMixin):
+    """
+    A scikit-learn transformer to convert SQuAD examples to BertQA input format.
+    
+    Parameters
+    ----------
+    bert_model : str
+        Bert pre-trained model selected in the list: bert-base-uncased,
+        bert-large-uncased, bert-base-cased, bert-large-cased, bert-base-multilingual-uncased,
+        bert-base-multilingual-cased, bert-base-chinese.
+    do_lower_case : boolean, optional
+        Whether to lower case the input text. True for uncased models, False for cased models.
+    is_training : boolean, optional
+        Whether to run training.
+    version_2_with_negative : boolean
+        If true, the SQuAD examples contain some that do not have an answer.
+    max_seq_length : int, optional
+        The maximum total input sequence length after WordPiece tokenization. Sequences
+        longer than this will be truncated, and sequences shorter than this will be padded.
+    doc_stride : int, optional
+        When splitting up a long document into chunks, how much stride to take between chunks.
+    max_query_length : int, optional
+        The maximum number of tokens for the question. Questions longer than this will
+        be truncated to this length.
+    verbose : boolean, optional
+        If true, all of the warnings related to data processing will be printed.
+
+    Returns
+    -------
+    examples : [type]
+        [description]
+    features : [type]
+        [description]
+
+    Examples
+    --------
+    >>> from cdqa.reader.bertqa_sklearn import BertProcessor
+    >>> processor = BertProcessor(bert_model='bert-base-uncased', do_lower_case=True, is_training=False)
+    >>> examples, features = processor.fit_transform(X=squad_examples)
+
+    """
 
     def __init__(self,
                  bert_model,
@@ -823,6 +863,38 @@ class BertProcessor(BaseEstimator, TransformerMixin):
         return examples, features
 
 class BertQA(BaseEstimator):
+    """
+    [summary]
+    
+    Parameters
+    ----------
+    BaseEstimator : [type]
+        [description]
+    
+    Raises
+    ------
+    ValueError
+        [description]
+    ValueError
+        [description]
+    ImportError
+        [description]
+    ImportError
+        [description]
+
+    Attributes
+    ----------
+    BaseEstimator : [type]
+        [description]
+    TransformerMixin : [type]
+        [description]
+
+    Returns
+    -------
+    [type]
+        [description]
+    """
+
 
     def __init__(self,
                  bert_model,

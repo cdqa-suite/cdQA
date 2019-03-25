@@ -35,6 +35,7 @@ def download_releases_assets():
               ]
     
     for model in models:
+        print(model)
         release = repo.get_release(model)
         assets = release.get_assets()
 
