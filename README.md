@@ -12,7 +12,7 @@ An end-to-end closed-domain question answering system with BERT and classic IR m
   - [Preparing your data](#preparing-your-data)
   - [Training models](#training-models)
   - [Using models](#using-models)
-  - [Using pre-trained models](#using-pre-trained-models)
+  - [Downloading pre-trained models](#downloading-pre-trained-models)
   - [Practical examples](#practical-examples)
   - [Deployment](#deployment)
 - [Contributing](#contributing)
@@ -45,7 +45,7 @@ python setup.py install --cuda_ext --cpp_ext
 
 ### Preparing your data
 
-To use `cdqa` on your custom corpus you need to convert it in a `pandas.DataFrame` with the following columns:
+To use `cdqa` on a custom corpus you need to convert this corpus into a `pandas.DataFrame` with the following columns:
 
 | date       | title             | category             | link                         | abstract             | paragraphs                                           |
 | ---------- | ----------------- | -------------------- | ---------------------------- | -------------------- | ---------------------------------------------------- |
@@ -53,7 +53,7 @@ To use `cdqa` on your custom corpus you need to convert it in a `pandas.DataFram
 
 ### Training models
 
-First, we train the document retriever:
+First we train the document retriever:
 
 ```python
 from cdqa.retriever.tfidf_doc_ranker import train_document_retriever
@@ -62,7 +62,7 @@ df = pd.read_csv('your-custom-corpus.csv')
 article_vectorizer, article_tfidf_matrix = train_document_retriever(corpus=df['content'])
 ```
 
-Then, the document reader:
+Then the document reader:
 
 ```python
 from cdqa.reader.bertqa_sklearn import BertProcessor, BertQA
@@ -83,7 +83,7 @@ model.fit(X=(train_examples, train_features))
 
 ### Using models
 
-First,  document retriever finds the documents that correponds the most to the input question:
+First the document retriever finds the most relevant documents given an input question:
 
 ```python
 question = 'Ask your question here'
@@ -97,7 +97,7 @@ article_indices = predict_document_retriever(question=question,
                                              verbose=True)
 ```
 
-Second, we process the retried documents:
+Then these documents are processed:
 
 ```python
 squad_examples = generate_squad_examples(question=question,
@@ -108,7 +108,7 @@ test_processor = BertProcessor(bert_model='bert-base-uncased', do_lower_case=Tru
 test_examples, test_features = test_processor.fit_transform(X=squad_examples)
 ```
 
-Finally, we make predictions to find the best answer in the retrived documents:
+Finally the document reader finds the best answer among the retrieved documents:
 
 ```python
 final_prediction, all_predictions, all_nbest_json, scores_diff_json = model.predict(X=(test_examples, test_features))
@@ -116,7 +116,7 @@ final_prediction, all_predictions, all_nbest_json, scores_diff_json = model.pred
 print(question, final_prediction)
 ```
 
-### Using pre-trained models
+### Downloading pre-trained models
 
 To download existing data and models automatically from the Github releases, you will need a personal Github token. You can find [how to create one here](https://github.com/settings/tokens) (you only need to select the `repo` scope). Save your token as an environment variable:
 
