@@ -913,6 +913,11 @@ class BertQA(BaseEstimator):
         If null_score - best_non_null is greater than the threshold predict null. (the default is 0.0)
     output_dir : str, optional
         The output directory where the model checkpoints and predictions will be written. (the default is '.')
+    server_ip : str, optional
+        Can be used for distant debugging. (the default is '')
+    server_port : str, optional
+        Can be used for distant debugging. (the default is '')
+
 
     Attributes
     ----------
@@ -959,7 +964,9 @@ class BertQA(BaseEstimator):
                  loss_scale=0,
                  version_2_with_negative=False,
                  null_score_diff_threshold=0.0,
-                 output_dir='.'):
+                 output_dir='.',
+                 server_ip='',
+                 server_port=''):
 
         self.bert_model = bert_model
         self.custom_weights = custom_weights
@@ -981,6 +988,8 @@ class BertQA(BaseEstimator):
         self.version_2_with_negative = version_2_with_negative
         self.null_score_diff_threshold = null_score_diff_threshold
         self.output_dir = output_dir
+        self.server_ip = server_ip
+        self.server_port = server_port
 
         if self.server_ip and self.server_port:
             # Distant debugging - see https://code.visualstudio.com/docs/python/debugging#_attach-to-a-local-script
