@@ -1153,9 +1153,9 @@ class BertQA(BaseEstimator):
         if self.custom_weights:
             model = BertForQuestionAnswering.from_pretrained(self.bert_model)
         else:
-        # Load a trained model and vocabulary that you have fine-tuned
-        model = BertForQuestionAnswering.from_pretrained(self.output_dir)
-        tokenizer = BertTokenizer.from_pretrained(self.output_dir, do_lower_case=self.do_lower_case)
+            # Load a trained model and vocabulary that you have fine-tuned
+            model = BertForQuestionAnswering.from_pretrained(self.output_dir)
+            tokenizer = BertTokenizer.from_pretrained(self.output_dir, do_lower_case=self.do_lower_case)
 
         model.to(self.device)
         self.model = model
