@@ -18,7 +18,7 @@ class QAPipeline(BaseEstimator):
     def __init__(self,
                  model=None,
                  bert_version="bert-base-uncased",
-                 do_lower_case=False,
+                 do_lower_case=True,
                  is_training=False,
                  version_2_with_negative=False,
                  max_seq_length=384,
@@ -69,7 +69,7 @@ class QAPipeline(BaseEstimator):
                                 server_ip,
                                 server_port)
         elif type(model) == str:
-            self.model = load(model)
+            self.model = joblib.load(model)
         else:
             self.model = model
 
@@ -115,4 +115,4 @@ class QAPipeline(BaseEstimator):
 
         final_answer, _, _, _ = self.predict(question, paragraphs, top_n, verbose)
 
-        return answer
+        return final_answer
