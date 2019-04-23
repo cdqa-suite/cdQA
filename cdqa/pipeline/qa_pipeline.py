@@ -159,6 +159,8 @@ class QAPipeline(BaseEstimator):
                                        verbose=verbose)
 
     def fit(self, df):
+        """ Fit the QAPipeline object to a list of documents in a dataframe
+        """
 
         self.df = df
         self.article_vectorizer, self.tfidf_matrix = train_document_retriever(df['content'])
@@ -166,10 +168,36 @@ class QAPipeline(BaseEstimator):
         return self
 
     def fit_bert(self, X, y=None):
+        """ Train the BertQA model of QAPipeline object
+        """
 
         return self.model.fit(X, y)
 
     def predict(self, question, paragraphs=None, top_n=3, verbose=False):
+        """ Compute prediction of answers to a question
+
+        Parameters
+        ----------
+        question: str
+            The question to answer
+        paragraphs: iterable
+            an iterable which yields either str, unicode or file objects
+        top_n : int
+            maximum number of top articles to retrieve
+        verbose : bool, optional
+            If true, all of the warnings related to data processing will be printed.
+
+        Returns
+        -------
+        best_prediction: str
+            The best predicted answer
+        all_predictions: OrderedDict
+            Dictionnaire with all answers for the considered paragraphs
+        all_nbest: OrderedDict
+            [description]
+        scores_diff: OrderedDict
+            [description]
+        """
 
         article_indices = predict_document_retriever(question=question,
                                                      paragraphs=paragraphs,
@@ -188,6 +216,24 @@ class QAPipeline(BaseEstimator):
         return self.model.predict((examples, features))
 
     def answer(self, question, paragraphs=None, top_n=3, verbose=False):
+        """ Returns the best answer to a question
+
+        Parameters
+        ----------
+        question: str
+            The question to answer
+        paragraphs: iterable
+            an iterable which yields either str, unicode or file objects
+        top_n : int
+            maximum number of top articles to retrieve
+        verbose : bool, optional
+            If true, all of the warnings related to data processing will be printed.
+
+        Returns
+        -------
+        answer: str
+            The best possible answer to a question
+        """
 
         final_answer, _, _, _ = self.predict(question, paragraphs, top_n, verbose)
 
