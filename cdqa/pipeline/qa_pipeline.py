@@ -68,6 +68,8 @@ class QAPipeline(BaseEstimator):
                                 output_dir,
                                 server_ip,
                                 server_port)
+        elif type(model) == str:
+            self.model = load(model)
         else:
             self.model = model
 
