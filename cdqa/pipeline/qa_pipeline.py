@@ -231,7 +231,7 @@ class QAPipeline(BaseEstimator):
 
         Returns
         -------
-        answer: str
+        final_answer: str
             The best possible answer to a question
         """
 
