@@ -167,6 +167,12 @@ You can deploy a `cdQA` REST API by executing:
 python api.py
 ```
 
+To try it, execute:
+
+```shell
+curl http://127.0.0.1:5000/
+```
+
 If you wish to serve a user interface, follow the instructions of [cdQA-ui](https://github.com/fmikaelian/cdQA-ui), a web interface developed for `cdQA`.
 
 ### With docker
