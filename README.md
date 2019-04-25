@@ -164,13 +164,13 @@ A complete worfklow is described in our [`examples`](examples) notebook.
 You can deploy a `cdQA` REST API by executing:
 
 ```shell
-python api.py
+FLASK_APP=api.py flask run -h 0.0.0.0
 ```
 
 To try it, execute:
 
 ```shell
-curl http://127.0.0.1:5000/
+http localhost:5000/api q=='your question here'
 ```
 
 If you wish to serve a user interface, follow the instructions of [cdQA-ui](https://github.com/fmikaelian/cdQA-ui), a web interface developed for `cdQA`.
