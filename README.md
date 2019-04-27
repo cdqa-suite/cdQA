@@ -132,11 +132,27 @@ print(question, final_prediction)
 
 ### Evaluating models
 
-In order to evaluate models on your custom dataset you will need to annotate it. For this you can use [`cdQA-annotator`](https://github.com/fmikaelian/cdQA-annotator), a web-based annotator for closed-domain question answering datasets with SQuAD format. Then you can split your dataset into train and test sets as follows and run the evaluation script.
+In order to evaluate models on your custom dataset you will need to annotate it. The annotation process can be done in 4 steps:
 
-```python
-python evaluate-v1.1.py data/cdqa-v1.1.json logs/your_model/predictions.json
-```
+1. Convert your pandas DataFrame into a json file with SQuAD format
+
+    ```python
+    ```
+
+2. Use an annotator to add ground truth question-answer pairs
+
+    Please refer to [`cdQA-annotator`](https://github.com/fmikaelian/cdQA-annotator), a web-based annotator for closed-domain question answering datasets with SQuAD format.
+
+3. Split your dataset into train and test sets
+
+    ```python
+    ```
+
+4. Evaluate your model
+
+    ```python
+    python evaluate-v1.1.py data/cdqa-v1.1.json logs/your_model/predictions.json
+    ```
 
 ### Downloading pre-trained models
 
