@@ -2,7 +2,7 @@ import pandas as pd
 import prettytable
 import time
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.base import BaseEstimator
 
 class TfidfRetriever(BaseEstimator):
     """
@@ -38,18 +38,28 @@ class TfidfRetriever(BaseEstimator):
     Examples
     --------
     >>> from cdqa.retriever.tfidf_retriever_sklearn import TfidfRetriever
+
     >>> retriever = TfidfRetriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
     >>> retriever.fit(X=df['content'])
     >>> closest_docs_indices = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
 
+    >>> paragraphs = []
+    >>> for index, row in tqdm(df.iterrows()):
+    >>>     for paragraph in row['paragraphs']:
+    >>>         paragraphs.append({'index': index, 'context': paragraph})
+
+    >>> retriever = TfidfRetriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
+    >>> retriever.fit(X=[paragraph['context'] for paragraph in paragraphs])
+    >>> closest_docs_indice
+
     """
 
     def __init__(self,
-                 ngram_range,
-                 max_df,
-                 stop_words,
-                 paragraphs,
-                 top_n,
+                 ngram_range=(1, 2),
+                 max_df=0.85,
+                 stop_words='english',
+                 paragraphs=None,
+                 top_n=3,
                  metadata,
                  verbose=True):
 
