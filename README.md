@@ -152,7 +152,7 @@ You can now execute the `download.py` to get all Github release assets:
 python cdqa/pipeline/download.py
 ```
 
-The data is saved in  `/data` and the models in `/models`. You can load the models with `joblib.load`.
+The data is saved in  `/data` and the models in `/models`. You can load the models with `joblib.load()`.
 
 
 ### Practical examples
