@@ -5,7 +5,7 @@ import numpy as np
 
 from sklearn.base import BaseEstimator
 
-from cdqa.retriever.tfidf_doc_ranker import train_document_retriever, predict_document_retriever
+from cdqa.retriever.tfidf_sklearn import TfidfRetriever
 from cdqa.utils.converter import filter_paragraphs, generate_squad_examples
 from cdqa.reader.bertqa_sklearn import BertProcessor, BertQA
 
@@ -16,6 +16,9 @@ class QAPipeline(BaseEstimator):
 
     Parameters
     ----------
+    metadata : pandas.DataFrame
+        dataframe containing your corpus of documents metadata
+        header should be of format: date, title, category, link, abstract, paragraphs, content.
     model : str or .joblib object of a version of BERT model with sklearn wrapper, optional
     bert_version : str
         Bert pre-trained model selected in the list: bert-base-uncased,
@@ -93,6 +96,7 @@ class QAPipeline(BaseEstimator):
     """
 
     def __init__(self,
+                 metadata,
                  model=None,
                  bert_version="bert-base-uncased",
                  do_lower_case=True,
@@ -120,6 +124,16 @@ class QAPipeline(BaseEstimator):
                  output_dir='.',
                  server_ip='',
                  server_port=''):
+
+        # Separating kwargs
+        kwargs_bertqa = {key: value for key, value in kwargs.items()
+                         if key in BertQA.__init__.__code__.co_varnames}
+
+        kwargs_processor = {key: value for key, value in kwargs.items()
+                            if key in BertProcessor.__init__.__code__.co_varnames}
+
+        kwargs_retriever = {key: value for key, value in kwargs.items()
+                            if key in TfidfRetriever.__init__.__code__.co_varnames}
 
         if not model:
             self.model = BertQA(bert_version,
@@ -158,7 +172,9 @@ class QAPipeline(BaseEstimator):
                                        max_query_length=max_query_length,
                                        verbose=verbose)
 
-    def fit(self, df):
+        self.retriever = TfidfRetriever(metadata)
+
+    def fit(self, ):
         """ Fit the QAPipeline object to a list of documents in a dataframe
         """
 
