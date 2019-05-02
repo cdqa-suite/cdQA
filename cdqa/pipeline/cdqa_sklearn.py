@@ -99,13 +99,6 @@ class QAPipeline(BaseEstimator):
     def predict(self, X):
         """ Compute prediction of an answer to a question
 
-        Parameters
-        ----------
-        TO DO
-
-        Returns
-        -------
-        TO DO
         """
 
         closest_docs_indices = self.retriever.predict(X)
