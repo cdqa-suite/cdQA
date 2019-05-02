@@ -95,35 +95,7 @@ class QAPipeline(BaseEstimator):
 
     """
 
-    def __init__(self,
-                 metadata,
-                 model=None,
-                 bert_version="bert-base-uncased",
-                 do_lower_case=True,
-                 version_2_with_negative=False,
-                 max_seq_length=384,
-                 doc_stride=128,
-                 max_query_length=64,
-                 verbose=False,
-                 custom_weights=False,
-                 train_batch_size=32,
-                 predict_batch_size=8,
-                 learning_rate=5e-5,
-                 num_train_epochs=3.0,
-                 warmup_proportion=0.1,
-                 n_best_size=20,
-                 max_answer_length=30,
-                 verbose_logging=False,
-                 no_cuda=False,
-                 seed=42,
-                 gradient_accumulation_steps=1,
-                 local_rank=-1,
-                 fp16=False,
-                 loss_scale=0,
-                 null_score_diff_threshold=0.0,
-                 output_dir='.',
-                 server_ip='',
-                 server_port=''):
+    def __init__(self, model, metadata, bert_version='bert-base-uncased', **kwargs):
 
         # Separating kwargs
         kwargs_bertqa = {key: value for key, value in kwargs.items()
@@ -136,121 +108,52 @@ class QAPipeline(BaseEstimator):
                             if key in TfidfRetriever.__init__.__code__.co_varnames}
 
         if not model:
-            self.model = BertQA(bert_version,
-                                custom_weights,
-                                train_batch_size,
-                                predict_batch_size,
-                                learning_rate,
-                                num_train_epochs,
-                                warmup_proportion,
-                                n_best_size,
-                                max_answer_length,
-                                verbose_logging,
-                                no_cuda,
-                                seed,
-                                gradient_accumulation_steps,
-                                do_lower_case,
-                                local_rank,
-                                fp16,
-                                loss_scale,
-                                version_2_with_negative,
-                                null_score_diff_threshold,
-                                output_dir,
-                                server_ip,
-                                server_port)
+            self.model = BertQA(self.bert_version, **kwargs_bertqa)
         elif type(model) == str:
             self.model = joblib.load(model)
         else:
             self.model = model
 
-        self.processor = BertProcessor(bert_model=bert_version,
-                                       do_lower_case=do_lower_case,
-                                       is_training=False,
-                                       version_2_with_negative=version_2_with_negative,
-                                       max_seq_length=max_seq_length,
-                                       doc_stride=doc_stride,
-                                       max_query_length=max_query_length,
-                                       verbose=verbose)
+        self.metadata = metadata
+        self.bert_version = bert_version
 
-        self.retriever = TfidfRetriever(metadata)
+        self.processor_train = BertProcessor(self.bert_version,
+                                             is_training=True,
+                                             **kwargs_processor)
 
-    def fit(self, ):
+        self.processor_predict = BertProcessor(self.bert_version,
+                                               is_training=False,
+                                               **kwargs_processor)
+
+        self.retriever = TfidfRetriever(self.metadata, **kwargs_retriever)
+
+    def fit(self, X, y=None, fit_reader=False):
         """ Fit the QAPipeline object to a list of documents in a dataframe
         """
-
-        self.df = df
-        self.article_vectorizer, self.tfidf_matrix = train_document_retriever(df['content'])
+        if not fit_reader:
+            self.retriever.fit(X)
+        else:
+            # TO DO
 
         return self
 
-    def fit_bert(self, X, y=None):
-        """ Train the BertQA model of QAPipeline object
-        """
-
-        return self.model.fit(X, y)
-
-    def predict(self, question, paragraphs=None, top_n=3, verbose=False):
-        """ Compute prediction of answers to a question
+    def predict(self, X):
+        """ Compute prediction of an answer to a question
 
         Parameters
         ----------
-        question: str
-            The question to answer
-        paragraphs: iterable
-            an iterable which yields either str, unicode or file objects
-        top_n : int
-            maximum number of top articles to retrieve
-        verbose : bool, optional
-            If true, all of the warnings related to data processing will be printed.
+        TO DO
 
         Returns
         -------
-        best_prediction: str
-            The best predicted answer
-        all_predictions: OrderedDict
-            Dictionnaire with all answers for the considered paragraphs
-        all_nbest: OrderedDict
-            [description]
-        scores_diff: OrderedDict
-            [description]
+        TO DO
         """
 
-        article_indices = predict_document_retriever(question=question,
-                                                     paragraphs=paragraphs,
-                                                     vectorizer=self.article_vectorizer,
-                                                     tfidf_matrix=self.tfidf_matrix,
-                                                     top_n=top_n,
-                                                     metadata=self.df,
-                                                     verbose=verbose)
+        closest_docs_indices = self.retriever.predict(X)
+        squad_examples = generate_squad_examples(question=X,
+                                                 closest_docs_indices=closest_docs_indices,
+                                                 metadata=self.metadata)
+        examples, features = self.processor_predict.fit_transform(X=squad_examples)
+        prediction = self.model.predict((examples, features))
 
-        squad_examples = generate_squad_examples(question=question,
-                                                 article_indices=article_indices,
-                                                 metadata=self.df)
-
-        examples, features = self.processor.fit_transform(squad_examples)
-
-        return self.model.predict((examples, features))
-
-    def answer(self, question, paragraphs=None, top_n=3, verbose=False):
-        """ Returns the best answer to a question
-
-        Parameters
-        ----------
-        question: str
-            The question to answer
-        paragraphs: iterable
-            an iterable which yields either str, unicode or file objects
-        top_n : int
-            maximum number of top articles to retrieve
-        verbose : bool, optional
-            If true, all of the warnings related to data processing will be printed.
-
-        Returns
-        -------
-        final_answer: str
-            The best possible answer to a question
-        """
-
-        final_answer, _, _, _ = self.predict(question, paragraphs, top_n, verbose)
-
-        return final_answer
+        return prediction
