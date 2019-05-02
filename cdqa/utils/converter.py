@@ -102,7 +102,7 @@ def generate_squad_examples(question, closest_docs_indices, metadata):
     return squad_examples
 
 
-def filter_paragraphs(paragraphs):
+def filter_paragraphs(paragraphs, min_length=10, max_length=250):
     """
     Filters out paragraphs shorter than X words and longer than Y words
 
@@ -128,5 +128,5 @@ def filter_paragraphs(paragraphs):
     """
 
     paragraphs_filtered = [paragraph for paragraph in paragraphs if len(
-        paragraph.split()) >= 10 and len(paragraph.split()) <= 250]
+        paragraph.split()) >= min_length and len(paragraph.split()) <= max_length]
     return paragraphs_filtered
