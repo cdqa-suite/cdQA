@@ -15,10 +15,10 @@ An end-to-end closed-domain question answering system with BERT and classic IR m
   - [Hardware Requirements](#hardware-requirements)
 - [Getting started](#getting-started)
   - [Preparing your data](#preparing-your-data)
-  - [Training models](#training-models)
-  - [Using models](#using-models)
+  - [Training models from scratch](#training-models-from-scratch)
+  - [Using pre-trained models](#using-pre-trained-models)
+  - [Making predictions](#making-predictions)
   - [Evaluating models](#evaluating-models)
-  - [Downloading pre-trained models](#downloading-pre-trained-models)
   - [Practical examples](#practical-examples)
 - [Deployment](#deployment)
   - [Manual](#manual)
@@ -62,67 +62,54 @@ To use `cdqa` on a custom corpus you need to convert this corpus into a `pandas.
 | -------- | ----------------- | -------------------- | ---------------------------- | -------------------- | ------------------------------------------------ | --------------------------------------------- |
 | DD/MM/YY | The Article Title | The Article Category | https://the-article-link.com | The Article Abstract | [Paragraph 1 of Article, Paragraph N of Article] | Paragraph 1 of Article Paragraph N of Article |
 
-### Training models
+### Training models from scratch
 
-First we train the document retriever:
+This method will train both the retriever and the reader from scratch. If you wish to use a pre-trained model jump to section [Using pre-trained models](#using-pre-trained-models).
 
 ```python
 import pandas as pd
-from cdqa.retriever.tfidf_sklearn import TfidfRetriever
 
-df = pd.read_csv('your-custom-corpus.csv')
-retriever = TfidfRetriever(metadata=df)
-retriever.fit(X=df['content'])
+df = pd.read_csv('your-custom-corpus-here.csv')
+
+qa_pipeline = QAPipeline(metadata=df)
+qa_pipeline.fit()
 ```
 
-Then the document reader:
+### Using pre-trained models
 
-```python
-from cdqa.reader.bertqa_sklearn import BertProcessor, BertQA
+To download existing data and models automatically from the Github releases, you will need a personal Github token. You can find [how to create one here](https://github.com/settings/tokens) (you only need to select the `repo` scope). Save your token as an environment variable:
 
-train_processor = BertProcessor(bert_model='bert-base-uncased', do_lower_case=True, is_training=True)
-train_examples, train_features = train_processor.fit_transform(X='data/train-v1.1.json')
-
-reader = BertQA(bert_model='bert-base-uncased',
-               train_batch_size=12,
-               learning_rate=3e-5,
-               num_train_epochs=2,
-               do_lower_case=True,
-               fp16=True,
-               output_dir='models/bert_qa_squad_v1.1_sklearn')
-
-reader.fit(X=(train_examples, train_features))
+```shell
+export token='YOUR_GITHUB_TOKEN'
 ```
 
-### Using models
+You can now execute the `download.py` to get all Github release assets:
 
-First the document retriever finds the most relevant documents given an input question:
-
-```python
-question = 'Ask your question here'
-
-closest_docs_indices = retriever.predict(X=question)
+```shell
+python cdqa/utils/download.py
 ```
 
-Then these documents are processed:
+The data is saved in  `/data` and the models in `/models`.
+
+You can now use the pre-trained model as follows:
 
 ```python
-from cdqa.utils.converter import generate_squad_examples
+import pandas as pd
 
-squad_examples = generate_squad_examples(question=question,
-                                         closest_docs_indices=closest_docs_indices,
-                                         metadata=df)
+df = pd.read_csv('your-custom-corpus-here.csv')
 
-test_processor = BertProcessor(bert_model='bert-base-uncased', do_lower_case=True, is_training=False)
-test_examples, test_features = test_processor.fit_transform(X=squad_examples)
+qa_pipeline = QAPipeline(metadata=df, model='models/bert_qa_squad_vCPU/bert_qa_squad_vCPU-sklearn.joblib')
+qa_pipeline.fit()
 ```
 
-Finally the document reader finds the best answer among the retrieved documents:
+### Making predictions
+
+To get the best prediction given an input query:
 
 ```python
-final_prediction = model.predict(X=(test_examples, test_features))
+query = 'your custom question here'
 
-print(question, final_prediction)
+prediction = qa_pipeline.predict(X=query)
 ```
 
 ### Evaluating models
@@ -149,22 +136,6 @@ In order to evaluate models on your custom dataset you will need to annotate it.
     python evaluate-v1.1.py data/cdqa-v1.1.json logs/your_model/predictions.json
     ```
 
-### Downloading pre-trained models
-
-To download existing data and models automatically from the Github releases, you will need a personal Github token. You can find [how to create one here](https://github.com/settings/tokens) (you only need to select the `repo` scope). Save your token as an environment variable:
-
-```shell
-export token='YOUR_GITHUB_TOKEN'
-```
-
-You can now execute the `download.py` to get all Github release assets:
-
-```shell
-python cdqa/utils/download.py
-```
-
-The data is saved in  `/data` and the models in `/models`. You can load the models with `joblib.load()`.
-
 ### Practical examples
 
 A complete worfklow is described in our [`examples`](examples) notebook.
@@ -182,7 +153,7 @@ FLASK_APP=api.py flask run -h 0.0.0.0
 To try it, execute:
 
 ```shell
-http localhost:5000/api q=='your question here'
+http localhost:5000/api query=='your question here'
 ```
 
 If you wish to serve a user interface, follow the instructions of [cdQA-ui](https://github.com/fmikaelian/cdQA-ui), a web interface developed for `cdQA`.
