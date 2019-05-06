@@ -15,9 +15,11 @@ An end-to-end closed-domain question answering system with BERT and classic IR m
   - [From source](#from-source)
   - [Hardware Requirements](#hardware-requirements)
 - [Getting started](#getting-started)
+  - [How it works](#how-it-works)
   - [Preparing your data](#preparing-your-data)
-  - [Training models from scratch](#training-models-from-scratch)
-  - [Using pre-trained models](#using-pre-trained-models)
+  - [Training models](#training-models)
+    - [Adapting the retriever](#adapting-the-retriever)
+    - [Fine-tuning the reader](#fine-tuning-the-reader)
   - [Making predictions](#making-predictions)
   - [Evaluating models](#evaluating-models)
   - [Practical examples](#practical-examples)
@@ -55,6 +57,11 @@ python setup.py install --cuda_ext --cpp_ext
 
 ## Getting started
 
+### How it works
+
+- reader
+- retriever
+
 ### Preparing your data
 
 To use `cdqa` on a custom corpus you need to convert this corpus into a `pandas.DataFrame` with the following columns:
@@ -63,20 +70,9 @@ To use `cdqa` on a custom corpus you need to convert this corpus into a `pandas.
 | -------- | ----------------- | -------------------- | ---------------------------- | -------------------- | ------------------------------------------------ | --------------------------------------------- |
 | DD/MM/YY | The Article Title | The Article Category | https://the-article-link.com | The Article Abstract | [Paragraph 1 of Article, Paragraph N of Article] | Paragraph 1 of Article Paragraph N of Article |
 
-### Training models from scratch
+### Training models
 
-This method will train both the retriever and the reader from scratch. If you wish to use a pre-trained model jump to section [Using pre-trained models](#using-pre-trained-models).
-
-```python
-import pandas as pd
-
-df = pd.read_csv('your-custom-corpus-here.csv')
-
-qa_pipeline = QAPipeline(metadata=df)
-qa_pipeline.fit()
-```
-
-### Using pre-trained models
+#### Adapting the retriever
 
 To download existing data and models automatically from the Github releases, you will need a personal Github token. You can find [how to create one here](https://github.com/settings/tokens) (you only need to select the `repo` scope). Save your token as an environment variable:
 
@@ -88,20 +84,39 @@ You can now execute the `download.py` to get all Github release assets:
 
 ```shell
 python cdqa/utils/download.py
-```
+``` 
 
 The data is saved in  `/data` and the models in `/models`.
 
-You can now use the pre-trained model as follows:
+You can now use the pre-trained reader as follows:
 
 ```python
 import pandas as pd
+from cdqa.pipeline.cdqa_sklearn import QAPipeline
 
 df = pd.read_csv('your-custom-corpus-here.csv')
 
-qa_pipeline = QAPipeline(metadata=df, model='models/bert_qa_squad_vCPU/bert_qa_squad_vCPU-sklearn.joblib')
-qa_pipeline.fit()
+cdqa_pipeline = QAPipeline(model='models/bert_qa_squad_v1.1_sklearn/bert_qa_squad_v1.1_sklearn.joblib')
+cdqa_pipeline.fit(X=df)
 ```
+
+**Note:** If you want to re-train the reader from scratch, see .
+
+#### Fine-tuning the reader
+
+If you wish to fine-tune the reader on your custom data, you can do.
+
+```python
+import pandas as pd
+from cdqa.pipeline.cdqa_sklearn import QAPipeline
+
+df = pd.read_csv('your-custom-corpus-here.csv')
+
+cdqa_pipeline = QAPipeline()
+cdqa_pipeline.fit(X=df)
+```
+
+**Note:** It will also adapt the retriever to your dataset.
 
 ### Making predictions
 
@@ -110,7 +125,7 @@ To get the best prediction given an input query:
 ```python
 query = 'your custom question here'
 
-prediction = qa_pipeline.predict(X=query)
+prediction = cdqa_pipeline.predict(X=query)
 ```
 
 ### Evaluating models
