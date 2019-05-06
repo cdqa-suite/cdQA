@@ -43,6 +43,8 @@ See more about this workflow at https://guides.github.com/introduction/flow/
 │       ├── __init__.py
 │       ├── converter.py --> the logic for converting the dataset to SQuAD format
 │       └── download.py --> downloads all assets needed to use the application (data, models)
+│       ├── filters.py
+│       └── metrics.py
 ├── data
 ├── docs
 │   └── latex
@@ -50,7 +52,6 @@ See more about this workflow at https://guides.github.com/introduction/flow/
 │       └── neurips_2019.sty --> the style file for the research paper from neurips
 ├── examples
 │   ├── tutorial-predict-pipeline.ipynb --> examples to use cdqa for prediction
-│   └── tutorial-predict.ipynb
 ├── logs --> stores the outpout predictions and metrics
 ├── models --> stores the trained models
 ├── requirements.txt
