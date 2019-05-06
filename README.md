@@ -18,8 +18,6 @@ An end-to-end closed-domain question answering system with BERT and classic IR m
   - [How it works](#how-it-works)
   - [Preparing your data](#preparing-your-data)
   - [Training models](#training-models)
-    - [Adapting the retriever](#adapting-the-retriever)
-    - [Fine-tuning the reader](#fine-tuning-the-reader)
   - [Making predictions](#making-predictions)
   - [Evaluating models](#evaluating-models)
   - [Practical examples](#practical-examples)
@@ -59,64 +57,46 @@ python setup.py install --cuda_ext --cpp_ext
 
 ### How it works
 
-- reader
-- retriever
+<img src="docs/how-it-works.png" width="30%"/>
 
 ### Preparing your data
 
-To use `cdqa` on a custom corpus you need to convert this corpus into a `pandas.DataFrame` with the following columns:
+To use `cdqa` you need a `.csv` corpus file with the following columns:
 
 | date     | title             | category             | link                         | abstract             | paragraphs                                       | content                                       |
 | -------- | ----------------- | -------------------- | ---------------------------- | -------------------- | ------------------------------------------------ | --------------------------------------------- |
 | DD/MM/YY | The Article Title | The Article Category | https://the-article-link.com | The Article Abstract | [Paragraph 1 of Article, Paragraph N of Article] | Paragraph 1 of Article Paragraph N of Article |
 
+You can use the converters to create this file:
+
+```python
+# create a corpus dataframe from a directory containing .pdf files
+```
+
 ### Training models
 
-#### Adapting the retriever
-
-To download existing data and models automatically from the Github releases, you will need a personal Github token. You can find [how to create one here](https://github.com/settings/tokens) (you only need to select the `repo` scope). Save your token as an environment variable:
-
-```shell
-export token='YOUR_GITHUB_TOKEN'
-```
-
-You can now execute the `download.py` to get all Github release assets:
-
-```shell
-python cdqa/utils/download.py
-``` 
-
-The data is saved in  `/data` and the models in `/models`.
-
-You can now use the pre-trained reader as follows:
+Read your corpus in `.csv` format:
 
 ```python
 import pandas as pd
 from cdqa.pipeline.cdqa_sklearn import QAPipeline
 
 df = pd.read_csv('your-custom-corpus-here.csv')
+```
 
-cdqa_pipeline = QAPipeline(model='models/bert_qa_squad_v1.1_sklearn/bert_qa_squad_v1.1_sklearn.joblib')
+Fit the pipeline on your corpus using the pre-trained reader:
+
+```python
+cdqa_pipeline = QAPipeline(model='bert_qa_squad_v1.1_sklearn.joblib')
 cdqa_pipeline.fit(X=df)
 ```
 
-**Note:** If you want to re-train the reader from scratch, see .
-
-#### Fine-tuning the reader
-
-If you wish to fine-tune the reader on your custom data, you can do.
+If you want to fine-tune the reader on your custom data:
 
 ```python
-import pandas as pd
-from cdqa.pipeline.cdqa_sklearn import QAPipeline
-
-df = pd.read_csv('your-custom-corpus-here.csv')
-
 cdqa_pipeline = QAPipeline()
-cdqa_pipeline.fit(X=df)
+cdqa_pipeline.fit(X=df, fit_reader=True)
 ```
-
-**Note:** It will also adapt the retriever to your dataset.
 
 ### Making predictions
 
@@ -125,31 +105,33 @@ To get the best prediction given an input query:
 ```python
 query = 'your custom question here'
 
-prediction = cdqa_pipeline.predict(X=query)
+cdqa_pipeline.predict(X=query)
 ```
 
 ### Evaluating models
 
-In order to evaluate models on your custom dataset you will need to annotate it. The annotation process can be done in 4 steps:
+In order to evaluate models on your custom dataset you will need to annotate it. The annotation process can be done in 3 steps:
 
-1. Convert your pandas DataFrame into a json file with SQuAD format
+1. Convert your pandas DataFrame into a json file with SQuAD format:
 
     ```python
+    from cdqa.utils.converter import df2squad
+
+    json_data = df2squad(df=df, squad_version='v2.0', output_dir='../data', filename='bnpp_newsroom-v1.0')
     ```
 
-2. Use an annotator to add ground truth question-answer pairs
+2. Use an annotator to add ground truth question-answer pairs:
 
     Please refer to [`cdQA-annotator`](https://github.com/fmikaelian/cdQA-annotator), a web-based annotator for closed-domain question answering datasets with SQuAD format.
 
-3. Split your dataset into train and test sets
+3. Evaluate your model:
 
     ```python
-    ```
+    from cdqa.utils.metrics import evaluate, evaluate_from_files
 
-4. Evaluate your model
+    evaluate(dataset, predictions) # as json objects
 
-    ```python
-    python evaluate-v1.1.py data/cdqa-v1.1.json logs/your_model/predictions.json
+    evaluate_from_files(dataset_file='dev-v1.1.json', prediction_file='predictions.json') # as json files
     ```
 
 ### Practical examples
