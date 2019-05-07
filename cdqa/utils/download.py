@@ -10,11 +10,10 @@ def download_squad_assets():
         'https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json',
     ]
 
+    os.makedirs('data')
+
     for squad_url in squad_urls:
         wget.download(url=squad_url, out='data')
-
-    wget.download(
-        url='https://raw.githubusercontent.com/allenai/bi-att-flow/master/squad/evaluate-v1.1.py')
 
 
 def download_releases_assets():
