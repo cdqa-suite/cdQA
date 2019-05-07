@@ -114,3 +114,8 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Folders not included in the repo arborescence
+data/
+models/
+logs/
