@@ -34,7 +34,7 @@ def download_releases_assets():
               'bert_qa_squad_vCPU']
 
     for model in models:
-        print('Downloading: {}'.format(model))
+        print('\nDownloading: {}'.format(model))
         release = repo.get_release(model)
         assets = release.get_assets()
 
