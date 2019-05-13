@@ -4,7 +4,7 @@ import os
 from ast import literal_eval
 import pandas as pd
 
-from cdqa.utils.converter import filter_paragraphs
+from cdqa.utils.filters import filter_paragraphs
 from cdqa.pipeline.cdqa_sklearn import QAPipeline
 
 app = Flask(__name__)

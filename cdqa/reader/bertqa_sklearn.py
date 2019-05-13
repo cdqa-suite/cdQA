@@ -1144,8 +1144,7 @@ class BertQA(BaseEstimator):
                     if self.fp16:
                         # modify learning rate with special warm up BERT uses
                         # if self.fp16 is False, BertAdam is used and handles this automatically
-                        lr_this_step = self.learning_rate * warmup_linear.get_lr(global_step/num_train_optimization_steps,
-                                                                                 self.warmup_proportion)
+                        lr_this_step = self.learning_rate * warmup_linear.get_lr(global_step, self.warmup_proportion)
                         for param_group in optimizer.param_groups:
                             param_group['lr'] = lr_this_step
                     optimizer.step()
