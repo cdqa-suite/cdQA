@@ -22,9 +22,7 @@ qa_pipe.model.output_dir = 'logs/'
 @app.route('/api', methods=['GET'])
 def api():
     
-    print('****************')
     query = request.args.get('query')
-    print(query)
     prediction = qa_pipe.predict(X=query)
 
     return jsonify(query=query,
