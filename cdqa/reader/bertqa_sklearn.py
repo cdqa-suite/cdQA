@@ -990,7 +990,7 @@ class BertQA(BaseEstimator):
 
         # Prepare model
         self.model = BertForQuestionAnswering.from_pretrained(self.bert_model,
-                                                         cache_dir=os.path.join(str(PYTORCH_PRETRAINED_BERT_CACHE), 'distributed_{}'.format(self.local_rank)))
+                                                              cache_dir=os.path.join(str(PYTORCH_PRETRAINED_BERT_CACHE), 'distributed_{}'.format(self.local_rank)))
 
         if self.server_ip and self.server_port:
             # Distant debugging - see https://code.visualstudio.com/docs/python/debugging#_attach-to-a-local-script
@@ -1126,7 +1126,8 @@ class BertQA(BaseEstimator):
                     batch = tuple(t.to(self.device)
                                   for t in batch)  # multi-gpu does scattering it-self
                 input_ids, input_mask, segment_ids, start_positions, end_positions = batch
-                loss = self.model(input_ids, segment_ids, input_mask, start_positions, end_positions)
+                loss = self.model(input_ids, segment_ids, input_mask,
+                                  start_positions, end_positions)
                 if self.n_gpu > 1:
                     loss = loss.mean()  # mean() to average on multi-gpu.
                 if self.gradient_accumulation_steps > 1:
@@ -1150,7 +1151,7 @@ class BertQA(BaseEstimator):
 
         # Save a trained model, configuration and tokenizer
         model_to_save = self.model.module if hasattr(
-            model, 'module') else self.model  # Only save the model it-self
+            self.model, 'module') else self.model  # Only save the model it-self
 
         # If we save using the predefined names, we can load using `from_pretrained`
         output_model_file = os.path.join(self.output_dir, WEIGHTS_NAME)
