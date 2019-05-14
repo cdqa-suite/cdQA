@@ -19,7 +19,7 @@ class QAPipeline(BaseEstimator):
     metadata : pandas.DataFrame
         dataframe containing your corpus of documents metadata
         header should be of format: date, title, category, link, abstract, paragraphs, content.
-    model : str or .joblib object of a version of BERT model with sklearn wrapper, optional
+    reader : str (path to .joblib) or .joblib object of an instance of BertQA (BERT model with sklearn wrapper), optional
     bert_version : str
         Bert pre-trained model selected in the list: bert-base-uncased,
         bert-large-uncased, bert-base-cased, bert-large-cased, bert-base-multilingual-uncased,
@@ -29,7 +29,7 @@ class QAPipeline(BaseEstimator):
     Examples
     --------
     >>> from cdqa.pipeline.qa_pipeline import QAPipeline
-    >>> qa_pipe = QAPipeline(model='bert_qa_squad_vCPU-sklearn.joblib', metadata=df)
+    >>> qa_pipe = QAPipeline(reader='bert_qa_squad_vCPU-sklearn.joblib', metadata=df)
     >>> qa_pipe.fit()
     >>> prediction = qa_pipe.predict(X='When BNP Paribas was created?')
 
@@ -41,7 +41,7 @@ class QAPipeline(BaseEstimator):
 
     """
 
-    def __init__(self, model=None, **kwargs):
+    def __init__(self, reader=None, **kwargs):
 
         # Separating kwargs
         kwargs_bertqa = {key: value for key, value in kwargs.items()
@@ -53,12 +53,12 @@ class QAPipeline(BaseEstimator):
         kwargs_retriever = {key: value for key, value in kwargs.items()
                             if key in TfidfRetriever.__init__.__code__.co_varnames}
 
-        if not model:
-            self.model = BertQA(**kwargs_bertqa)
-        elif type(model) == str:
-            self.model = joblib.load(model)
+        if not reader:
+            self.reader = BertQA(**kwargs_bertqa)
+        elif type(reader) == str:
+            self.reader = joblib.load(reader)
         else:
-            self.model = model
+            self.reader = reader
 
         self.processor_train = BertProcessor(is_training=True,
                                              **kwargs_processor)
@@ -90,7 +90,7 @@ class QAPipeline(BaseEstimator):
                 raise RuntimeError(
                     'fit_reader is True, please pass a json file in SQUAD format as input')
             train_examples, train_features = self.processor_train.fit_transform(X)
-            self.model.fit(X=(train_examples, train_features))
+            self.reader.fit(X=(train_examples, train_features))
 
         return self
 
@@ -104,6 +104,6 @@ class QAPipeline(BaseEstimator):
                                                  closest_docs_indices=closest_docs_indices,
                                                  metadata=self.metadata)
         examples, features = self.processor_predict.fit_transform(X=squad_examples)
-        prediction = self.model.predict((examples, features))
+        prediction = self.reader.predict((examples, features))
 
         return prediction
