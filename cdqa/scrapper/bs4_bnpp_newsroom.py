@@ -6,7 +6,7 @@ from lxml import html
 import re
 import os
 import numpy as np
-from cdqa.utils.converter import df2squad
+from cdqa.utils.converters import df2squad
 
 def fetch_bnpp_newsroom(output_dir=None):
     """

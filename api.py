@@ -1,4 +1,5 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 
 import os
 from ast import literal_eval
@@ -8,6 +9,7 @@ from cdqa.utils.filters import filter_paragraphs
 from cdqa.pipeline.cdqa_sklearn import QAPipeline
 
 app = Flask(__name__)
+CORS(app)
 
 df = pd.read_csv('data/bnpp_newsroom_v1.0/bnpp_newsroom-v1.0.csv', converters={'paragraphs': literal_eval})
 df['paragraphs'] = df['paragraphs'].apply(filter_paragraphs)
@@ -19,8 +21,10 @@ qa_pipe.model.output_dir = 'logs/'
 
 @app.route('/api', methods=['GET'])
 def api():
-
-    query = request.args.get('query') 
+    
+    print('****************')
+    query = request.args.get('query')
+    print(query)
     prediction = qa_pipe.predict(X=query)
 
     return jsonify(query=query,

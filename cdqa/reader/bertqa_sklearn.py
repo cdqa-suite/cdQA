@@ -13,7 +13,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from sklearn.base import BaseEstimator, TransformerMixin
+
 """Run BERT on SQuAD."""
 
 from __future__ import absolute_import, division, print_function
@@ -41,6 +41,8 @@ from pytorch_pretrained_bert.optimization import BertAdam, WarmupLinearSchedule
 from pytorch_pretrained_bert.tokenization import (BasicTokenizer,
                                                   BertTokenizer,
                                                   whitespace_tokenize)
+
+from sklearn.base import BaseEstimator, TransformerMixin
 
 if sys.version_info[0] == 2:
     import cPickle as pickle
