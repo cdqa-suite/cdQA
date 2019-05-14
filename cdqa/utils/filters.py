@@ -18,7 +18,7 @@ def filter_paragraphs(paragraphs, min_length=10, max_length=250):
     >>> import pandas as pd
     >>> from cdqa.utils.filters import filter_paragraphs
 
-    >>> df = pd.read_csv('../data/bnpp_newsroom_v1.0/bnpp_newsroom-v1.0.csv', converters={'paragraphs': literal_eval})
+    >>> df = pd.read_csv('../data/bnpp_newsroom_v1.0/bnpp_newsroom-v1.1.csv', converters={'paragraphs': literal_eval})
     >>> df['paragraphs'] = df['paragraphs'].apply(filter_paragraphs)
 
     """

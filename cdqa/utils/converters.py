@@ -30,10 +30,10 @@ def df2squad(df, squad_version='v2.0', output_dir=None, filename=None):
      >>> import pandas as pd
      >>> from cdqa.utils.converter import df2squad, filter_paragraphs
 
-     >>> df = pd.read_csv('../data/bnpp_newsroom_v1.0/bnpp_newsroom-v1.0.csv', converters={'paragraphs': literal_eval})
+     >>> df = pd.read_csv('../data/bnpp_newsroom_v1.0/bnpp_newsroom-v1.1.csv', converters={'paragraphs': literal_eval})
      >>> df['paragraphs'] = df['paragraphs'].apply(filter_paragraphs)
 
-     >>> json_data = df2squad(df=df, squad_version='v2.0', output_dir='../data', filename='bnpp_newsroom-v1.0')
+     >>> json_data = df2squad(df=df, squad_version='v2.0', output_dir='../data', filename='bnpp_newsroom-v1.1')
     """
 
     json_data = {}

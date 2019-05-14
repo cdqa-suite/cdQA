@@ -11,7 +11,7 @@ from cdqa.pipeline.cdqa_sklearn import QAPipeline
 app = Flask(__name__)
 CORS(app)
 
-df = pd.read_csv('data/bnpp_newsroom_v1.0/bnpp_newsroom-v1.0.csv', converters={'paragraphs': literal_eval})
+df = pd.read_csv('data/bnpp_newsroom_v1.0/bnpp_newsroom-v1.1.csv', converters={'paragraphs': literal_eval})
 df['paragraphs'] = df['paragraphs'].apply(filter_paragraphs)
 df['content'] = df['paragraphs'].apply(lambda x: ' '.join(x))
 
