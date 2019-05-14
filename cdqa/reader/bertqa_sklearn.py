@@ -1149,7 +1149,7 @@ class BertQA(BaseEstimator):
                     optimizer.zero_grad()
                     global_step += 1
 
-        # Save a trained model, configuration and tokenizer
+        # Save a trained model and configuration
         model_to_save = self.model.module if hasattr(
             self.model, 'module') else self.model  # Only save the model it-self
 
@@ -1159,7 +1159,6 @@ class BertQA(BaseEstimator):
 
         torch.save(model_to_save.state_dict(), output_model_file)
         model_to_save.config.to_json_file(output_config_file)
-        tokenizer.save_vocabulary(self.output_dir)
 
         self.model.to(self.device)
 
