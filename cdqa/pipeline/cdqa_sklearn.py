@@ -104,8 +104,16 @@ class QAPipeline(BaseEstimator):
 
         Parameters
         ----------
-        X = str or list of strings
+        X: str or list of strings
             Sample (question) or list of samples to perform a prediction on
+
+        Returns
+        -------
+        If X is str
+        prediction: tuple (answer, title, paragraph)
+
+        If X is list os strings
+        predictions: list of tuples (answer, title, paragraph)
 
         """
         if(isinstance(X, str)):
