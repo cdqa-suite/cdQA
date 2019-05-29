@@ -2,6 +2,7 @@ import joblib
 
 import pandas as pd
 import numpy as np
+import torch
 
 from sklearn.base import BaseEstimator
 
@@ -149,16 +150,19 @@ class QAPipeline(BaseEstimator):
             raise ValueError("Attribure device should be 'cpu' or 'cuda'.")
 
         self.reader.model.to(device)
+        self.reader.device = torch.device(device)
         return self
 
     def cpu(self):
         ''' Send reader to CPU
         '''
         self.reader.model.cpu()
+        self.reader.device = torch.device('cpu')
         return self
 
     def cuda(self):
         ''' Send reader to GPU
         '''
         self.reader.model.cuda()
+        self.reader.device = torch.device('cuda')
         return self
