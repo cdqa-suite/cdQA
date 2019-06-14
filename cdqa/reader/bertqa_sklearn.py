@@ -926,7 +926,8 @@ class BertQA(BaseEstimator):
     null_score_diff_threshold : float, optional
         If null_score - best_non_null is greater than the threshold predict null. (the default is 0.0)
     output_dir : str, optional
-        The output directory where the model checkpoints and predictions will be written. (the default is '.')
+        The output directory where the model checkpoints and predictions will be written.
+        If None, nothing is saved. (the default is None)
     server_ip : str, optional
         Can be used for distant debugging. (the default is '')
     server_port : str, optional
