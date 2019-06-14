@@ -977,7 +977,7 @@ class BertQA(BaseEstimator):
                  version_2_with_negative=False,
                  null_score_diff_threshold=0.0,
                  save_output_log=False,
-                 output_dir='.',
+                 output_dir=None,
                  server_ip='',
                  server_port=''):
 
@@ -999,7 +999,6 @@ class BertQA(BaseEstimator):
         self.loss_scale = loss_scale
         self.version_2_with_negative = version_2_with_negative
         self.null_score_diff_threshold = null_score_diff_threshold
-        self.save_output_log = save_output_log
         self.output_dir = output_dir
         self.server_ip = server_ip
         self.server_port = server_port
@@ -1050,7 +1049,7 @@ class BertQA(BaseEstimator):
         if self.n_gpu > 0:
             torch.cuda.manual_seed_all(self.seed)
 
-        if not os.path.exists(self.output_dir) and self.save_output_log:
+        if self.output_dir and not os.path.exists(self.output_dir):
             os.makedirs(self.output_dir)
 
         num_train_optimization_steps = int(
@@ -1169,7 +1168,7 @@ class BertQA(BaseEstimator):
             self.model, 'module') else self.model  # Only save the model it-self
 
         # If we save using the predefined names, we can load using `from_pretrained`
-        if self.save_output_log:
+        if self.output_dir:
             output_model_file = os.path.join(self.output_dir, WEIGHTS_NAME)
             output_config_file = os.path.join(self.output_dir, CONFIG_NAME)
 
@@ -1221,7 +1220,7 @@ class BertQA(BaseEstimator):
                 all_results.append(RawResult(unique_id=unique_id,
                                              start_logits=start_logits,
                                              end_logits=end_logits))
-        if self.save_output_log:
+        if self.output_dir:
             output_prediction_file = os.path.join(self.output_dir, "predictions.json")
             output_nbest_file = os.path.join(self.output_dir, "nbest_predictions.json")
             output_null_log_odds_file = os.path.join(self.output_dir, "null_odds.json")
