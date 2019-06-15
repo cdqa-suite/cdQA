@@ -130,6 +130,15 @@ In order to evaluate models on your custom dataset you will need to annotate it.
     evaluate_from_files(dataset_file='dev-v1.1.json', prediction_file='predictions.json') # as json files
     ```
 
+4. Evaluate a whole pipeline object:
+
+    ```python
+    from cdqa.utils.metrics import evaluate_pipeline
+
+    evaluate_pipeline(cdqa_pipeline, 'path-to-annotated-dataset.json')
+
+    ```
+
 ### Practical examples
 
 - [First steps with cdQA (notebook)](examples/tutorial-predict-pipeline.ipynb).
