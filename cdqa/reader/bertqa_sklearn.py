@@ -977,7 +977,6 @@ class BertQA(BaseEstimator):
                  loss_scale=0,
                  version_2_with_negative=False,
                  null_score_diff_threshold=0.0,
-                 save_output_log=False,
                  output_dir=None,
                  server_ip='',
                  server_port=''):
