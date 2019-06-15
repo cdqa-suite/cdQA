@@ -120,7 +120,7 @@ In order to evaluate models on your custom dataset you will need to annotate it.
 
     Please refer to [`cdQA-annotator`](https://github.com/fmikaelian/cdQA-annotator), a web-based annotator for closed-domain question answering datasets with SQuAD format.
 
-3. Evaluate your model:
+3. Evaluate the reader of your model:
 
     ```python
     from cdqa.utils.metrics import evaluate, evaluate_from_files
