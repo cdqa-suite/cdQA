@@ -74,7 +74,7 @@ def evaluate(dataset, predictions):
 
     return {'exact_match': exact_match, 'f1': f1}
 
-def evaluate_from_files(dataset_file, prediction_file, expected_version = '1.1'):
+def evaluate_reader(dataset_file, prediction_file, expected_version = '1.1'):
     """Evaluation for SQuAD
 
     Parameters
