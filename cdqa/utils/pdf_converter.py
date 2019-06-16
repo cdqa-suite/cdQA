@@ -23,7 +23,7 @@ def pdf_converter(repo):
             if len(p) >= 200:
                 list_par.append(p.replace('\n', ''))
             data.loc[i, 'paragraphs'] = list_par
-            data.loc[i, 'content'] = '\n'.join(list_par)
+            data.loc[i, 'content'] = ' '.join(list_par)
     return data
 
 def main():
