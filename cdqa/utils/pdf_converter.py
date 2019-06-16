@@ -1,17 +1,11 @@
 import os
 import re
+import sys
 from tika import parser
 import pandas as pd
 
-
-def ask_pdf_repo():
-    repo = input("Entrez le chemin du répertoire : ")
+def pdf_converter(repo):
     list_pdf = os.listdir(repo)
-    return repo, list_pdf
-
-
-def pdf_converter():
-    repo, list_pdf = ask_pdf_repo()
     data = pd.DataFrame(columns=['date', 'title', 'category', 'link',
                                  'abstract', 'paragraphs', 'content'])
     for i, pdf in enumerate(list_pdf):
@@ -33,11 +27,14 @@ def pdf_converter():
     return data
 
 def main():
-    data = pdf_converter()
-    #print(data.head())
+    if len(sys.argv) != 3:
+        print("Usage: python pdf_converter.py <path-to-folder-with-pdf-files> <csv-output-path>")
+    else:
+        data = pdf_converter(sys.argv[1])
+        data.to_csv(sys.argv[2])
 
 
 if __name__ == '__main__':
-    main()
+        main()
 
 
