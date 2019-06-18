@@ -67,8 +67,20 @@ To use `cdqa` you need a `.csv` corpus file with the following columns:
 
 You can use the converters to create this file:
 
+- In a python script or jupyter notebook:
+
 ```python
 # create a corpus dataframe from a directory containing .pdf files
+from pdf_converter.py import pdf_converter
+
+repo = 'path_to_pdf_folder'
+df = pdf_converter(repo)
+```
+
+- In the terminal shell
+
+```shell
+python pdf_converter.py <path-to-folder-with-pdf-files> <csv-output-path>
 ```
 
 ### Training models
