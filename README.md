@@ -67,11 +67,12 @@ To use `cdqa` you need a corpus pandas dataframe with the following columns:
 
 You can create a corpus pandas dataframe from a directory containing `.pdf` files by using our converter:
 
+- In a python script or jupyter notebook:
+
 ```python
 from cdqa.utils.pdf_converter import pdf_converter
 
-repo = 'path_to_pdf_folder'
-df = pdf_converter(repo)
+df = pdf_converter(repo='path_to_pdf_folder')
 ```
 
 We plan to improve and add more converters in the future. Stay tuned!
