@@ -59,29 +59,22 @@ Experiments have been done on an AWS EC2 `p3.2xlarge` Deep Learning AMI (Ubuntu)
 
 ### Preparing your data
 
-To use `cdqa` you need a `.csv` corpus file with the following columns:
+To use `cdqa` you need a corpus pandas dataframe with the following columns:
 
 | title             | paragraphs                                       |
 | ----------------- | ------------------------------------------------ |
 | The Article Title | [Paragraph 1 of Article, Paragraph N of Article] |
 
-You can use the converters to create this file:
-
-- In a python script or jupyter notebook:
+You can create a corpus pandas dataframe from a directory containing `.pdf` files by using our converter:
 
 ```python
-# create a corpus dataframe from a directory containing .pdf files
-from pdf_converter.py import pdf_converter
+from cdqa.utils.pdf_converter import pdf_converter
 
 repo = 'path_to_pdf_folder'
 df = pdf_converter(repo)
 ```
 
-- In the terminal shell
-
-```shell
-python pdf_converter.py <path-to-folder-with-pdf-files> <csv-output-path>
-```
+We plan to improve and add more converters in the future. Stay tuned!
 
 ### Training models
 
@@ -126,7 +119,7 @@ In order to evaluate models on your custom dataset you will need to annotate it.
     ```python
     from cdqa.utils.converter import df2squad
 
-    json_data = df2squad(df=df, squad_version='v2.0', output_dir='data', filename='bnpp_newsroom-v1.1')
+    json_data = df2squad(df=df, squad_version='v1.1', output_dir='.', filename='bnpp_newsroom-v1.1')
     ```
 
 2. Use an annotator to add ground truth question-answer pairs:
