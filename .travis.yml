@@ -4,8 +4,8 @@ python:
 install:
   - pip install --quiet .
 script:
-  - pytest --flake8
-  - codecov --token=$CODECOV_TOKEN
+  - pytest
+  - python download.py
 deploy:
   provider: pypi
   user: $PYPI_USERNAME
