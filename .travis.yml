@@ -4,8 +4,8 @@ python:
 install:
   - pip install --quiet .
 script:
-  - pytest
   - python download.py
+  - pytest
 deploy:
   provider: pypi
   user: $PYPI_USERNAME
