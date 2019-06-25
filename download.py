@@ -1,7 +1,5 @@
 import os
 import wget
-import requests
-from github import Github
 
 
 def download_squad_assets():
