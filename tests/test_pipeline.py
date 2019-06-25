@@ -12,7 +12,7 @@ def execute_pipeline(query):
     df = filter_paragraphs(df)
 
     cdqa_pipeline = QAPipeline(
-        reader='models/bert_qa_squad_v1.1_sklearn/bert_qa_squad_v1.1_sklearn.joblib')
+        reader='models/bert_qa_vCPU-sklearn.joblib')
     cdqa_pipeline.fit(X=df)
 
     prediction = cdqa_pipeline.predict(X=query)
