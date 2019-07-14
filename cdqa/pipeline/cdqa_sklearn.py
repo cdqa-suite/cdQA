@@ -101,7 +101,7 @@ class QAPipeline(BaseEstimator):
 
         return self
 
-    def predict(self, X=None, return_logits=False):
+    def predict(self, X=None, return_logit=False):
         """ Compute prediction of an answer to a question
 
         Parameters
@@ -109,9 +109,8 @@ class QAPipeline(BaseEstimator):
         X: str or list of strings
             Sample (question) or list of samples to perform a prediction on
 
-        return_logits: boolean
-            Whether to return logits of best answers for all retrieved paragraphs
-            or not. Default: False
+        return_logit: boolean
+            Whether to return logit of best answer or not. Default: False
 
         Returns
         -------
@@ -122,7 +121,7 @@ class QAPipeline(BaseEstimator):
         predictions: list of tuples (answer, title, paragraph)
 
         If return_logits is True, each prediction tuple will have the following
-        structure: (answer, title, paragraph, ordered list of logits)
+        structure: (answer, title, paragraph, best logit)
 
         """
         if(isinstance(X, str)):
@@ -131,7 +130,7 @@ class QAPipeline(BaseEstimator):
                                                      closest_docs_indices=closest_docs_indices,
                                                      metadata=self.metadata)
             examples, features = self.processor_predict.fit_transform(X=squad_examples)
-            prediction = self.reader.predict((examples, features), return_logits)
+            prediction = self.reader.predict((examples, features), return_logit)
             return prediction
 
         elif(isinstance(X, list)):
@@ -142,7 +141,7 @@ class QAPipeline(BaseEstimator):
                                                          closest_docs_indices=closest_docs_indices,
                                                          metadata=self.metadata)
                 examples, features = self.processor_predict.fit_transform(X=squad_examples)
-                pred = self.reader.predict((examples, features), return_logits)
+                pred = self.reader.predict((examples, features), return_logit)
                 predictions.append(pred)
 
             return predictions
