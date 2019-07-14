@@ -122,7 +122,7 @@ class QAPipeline(BaseEstimator):
         predictions: list of tuples (answer, title, paragraph)
 
         If return_logits is True, each prediction tuple will have the following
-        structure: (answer, title, paragraphs, ordered list of logits)
+        structure: (answer, title, paragraph, ordered list of logits)
 
         """
         if(isinstance(X, str)):
