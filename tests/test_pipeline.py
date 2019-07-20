@@ -9,7 +9,7 @@ from cdqa.pipeline.cdqa_sklearn import QAPipeline
 
 def execute_pipeline(query):
     download_bnpp_data('./data/bnpp_newsroom_v1.1/')
-    download_model('bert-squad1.1', dir='./models')
+    download_model('bert-squad_1.1', dir='./models')
     df = pd.read_csv('./data/bnpp_newsroom_v1.1/bnpp_newsroom-v1.1.csv',
                      converters={'paragraphs': literal_eval})
     df = filter_paragraphs(df)

@@ -94,7 +94,7 @@ download_squad(dir=directory)
 download_bnpp_data(dir=directory)
 
 # Downloading pre-trained BERT fine-tuned on SQuAD 1.1
-download_model('bert-squad1.1', dir=directory)
+download_model('bert-squad_1.1', dir=directory)
 ```
 
 ### Training models
