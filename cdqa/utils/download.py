@@ -8,19 +8,19 @@ def download_squad(directory_path='.'):
 
     Parameters
     ----------
-    dir: str
+    directory_path: str
         Directory where the dataset will be stored
 
     '''
 
-    dir = os.path.expanduser(dir)
-    if not os.path.exists(dir):
-        os.makedirs(dir)
+    directory_path = os.path.expanduser(directory_path)
+    if not os.path.exists(directory_path):
+        os.makedirs(directory_path)
 
     # Download SQuAD 1.1
     print("Downloading SQuAD v1.1 data...")
 
-    dir_squad11 = os.path.join(dir,'SQuAD_1.1')
+    dir_squad11 = os.path.join(directory_path, 'SQuAD_1.1')
     squad11_urls = [
         'https://rajpurkar.github.io/SQuAD-explorer/dataset/train-v1.1.json',
         'https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json',
@@ -40,7 +40,7 @@ def download_squad(directory_path='.'):
     # Download SQuAD 2.0
     print("\nDownloading SQuAD v2.0 data...")
 
-    dir_squad20 = os.path.join(dir,'SQuAD_2.0')
+    dir_squad20 = os.path.join(directory_path, 'SQuAD_2.0')
     squad20_urls = [
         'https://rajpurkar.github.io/SQuAD-explorer/dataset/train-v2.0.json',
         'https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v2.0.json',
@@ -66,7 +66,7 @@ def download_model(model='bert-squad_1.1', directory_path='.'):
         Model to be download. It should be one of the models in the list:
         'bert-squad1.1'
 
-    dir: str
+    directory_path: str
         Directory where the dataset will be stored
 
     '''
@@ -82,16 +82,16 @@ def download_model(model='bert-squad_1.1', directory_path='.'):
     else:
         print('\nDownloading trained model...')
 
-        dir = os.path.expanduser(dir)
-        if not os.path.exists(dir):
-            os.makedirs(dir)
+        directory_path = os.path.expanduser(directory_path)
+        if not os.path.exists(directory_path):
+            os.makedirs(directory_path)
 
         url = models_url[model]
         file = url.split('/')[-1]
-        if os.path.exists(os.path.join(dir, file)):
+        if os.path.exists(os.path.join(directory_path, file)):
             print(file,'already downloaded')
         else:
-            wget.download(url=url, out=dir)
+            wget.download(url=url, out=directory_path)
 
 def download_bnpp_data(directory_path='.'):
     '''
@@ -99,14 +99,14 @@ def download_bnpp_data(directory_path='.'):
 
     Parameters
     ----------
-    dir: str
+    directory_path: str
         Directory where the dataset will be stored
 
     '''
 
-    dir = os.path.expanduser(dir)
-    if not os.path.exists(dir):
-        os.makedirs(dir)
+    directory_path = os.path.expanduser(directory_path)
+    if not os.path.exists(directory_path):
+        os.makedirs(directory_path)
 
     url = 'https://github.com/cdqa-suite/cdQA/releases/download/bnpp_newsroom_v1.1/bnpp_newsroom-v1.1.csv'
 
@@ -114,7 +114,7 @@ def download_bnpp_data(directory_path='.'):
 
 
     file = url.split('/')[-1]
-    if os.path.exists(os.path.join(dir, file)):
+    if os.path.exists(os.path.join(directory_path, file)):
         print(file,'already downloaded')
     else:
-        wget.download(url=url, out=dir)
+        wget.download(url=url, out=directory_path)
