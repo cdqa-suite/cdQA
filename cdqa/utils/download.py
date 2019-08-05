@@ -2,7 +2,7 @@ import os
 import wget
 
 
-def download_squad(dir='.'):
+def download_squad(directory_path='.'):
     '''
     Download SQuAD 1.1 and SQuAD 2.0 datasets
 
@@ -56,7 +56,7 @@ def download_squad(dir='.'):
         else:
             wget.download(url=squad_url, out=dir_squad20)
 
-def download_model(model='bert-squad_1.1', dir='.'):
+def download_model(model='bert-squad_1.1', directory_path='.'):
     '''
     Download pretrained models
 
@@ -93,7 +93,7 @@ def download_model(model='bert-squad_1.1', dir='.'):
         else:
             wget.download(url=url, out=dir)
 
-def download_bnpp_data(dir='.'):
+def download_bnpp_data(directory_path='.'):
     '''
     Download BNP Paribas' dataset
 

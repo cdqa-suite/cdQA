@@ -14,24 +14,24 @@ An End-To-End Closed Domain Question Answering System.
 
 ## Table of Contents <!-- omit in toc -->
 
-- [Installation](#Installation)
-  - [With pip](#With-pip)
-  - [From source](#From-source)
-  - [Hardware Requirements](#Hardware-Requirements)
-- [Getting started](#Getting-started)
-  - [Preparing your data](#Preparing-your-data)
-    - [Manual](#Manual)
-    - [With converters](#With-converters)
-  - [Downloading pre-trained models](#Downloading-pre-trained-models)
-  - [Training models](#Training-models)
-  - [Making predictions](#Making-predictions)
-  - [Evaluating models](#Evaluating-models)
-- [Notebook Examples](#Notebook-Examples)
-- [Deployment](#Deployment)
-  - [Manual](#Manual-1)
-- [Contributing](#Contributing)
-- [References](#References)
-- [LICENSE](#LICENSE)
+- [Installation](#installation)
+  - [With pip](#with-pip)
+  - [From source](#from-source)
+  - [Hardware Requirements](#hardware-requirements)
+- [Getting started](#getting-started)
+  - [Preparing your data](#preparing-your-data)
+    - [Manual](#manual)
+    - [With converters](#with-converters)
+  - [Downloading pre-trained models and data](#downloading-pre-trained-models-and-data)
+  - [Training models](#training-models)
+  - [Making predictions](#making-predictions)
+  - [Evaluating models](#evaluating-models)
+- [Notebook Examples](#notebook-examples)
+- [Deployment](#deployment)
+  - [Manual](#manual-1)
+- [Contributing](#contributing)
+- [References](#references)
+- [LICENSE](#license)
 
 ## Installation
 
@@ -84,17 +84,15 @@ You will need to install [Java OpenJDK](https://openjdk.java.net/install/) to us
 
 You can download the models and data manually from the GitHub [releases](https://github.com/cdqa-suite/cdQA/releases) or use our download functions:
 
-```shell
+```python
 from cdqa.utils.download import download_squad, download_model, download_bnpp_data
 
-directory = 'path-to-directory'
-
 # Downloading data
-download_squad(dir=directory)
-download_bnpp_data(dir=directory)
+download_squad(directory_path='path_to_data')
+download_bnpp_data(directory_path='path_to_data')
 
 # Downloading pre-trained BERT fine-tuned on SQuAD 1.1
-download_model('bert-squad_1.1', dir=directory)
+download_model('bert-squad_1.1', directory_path='path_to_models')
 ```
 
 ### Training models
@@ -168,9 +166,9 @@ You can also play directly with these notebook examples using [Binder](https://g
 
 | Notebook                         | Hardware     | Platform                                                                                                                                                                                                                                                                                                                                      |
 | -------------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [1] First steps with cdQA        | (CPU or GPU) | [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/cdqa-suite/cdQA/master?filepath=examples%2Ftutorial-first-steps-cdqa.ipynb) [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cdqa-suite/cdQA/blob/master/examples/tutorial-first-steps-cdqa.ipynb)   |
-| [2] Using the PDF converter      | (CPU or GPU) | [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/cdqa-suite/cdQA/master?filepath=examples%2Ftutorial-use-pdf-converter.ipynb) [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cdqa-suite/cdQA/blob/master/examples/tutorial-use-pdf-converter.ipynb) |
-| [3] Training the reader on SQuAD | (GPU)        | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cdqa-suite/cdQA/blob/master/examples/tutorial-train-reader-squad.ipynb)                                                                                                                                                         |
+| [1] First steps with cdQA        | CPU or GPU | [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/cdqa-suite/cdQA/master?filepath=examples%2Ftutorial-first-steps-cdqa.ipynb) [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cdqa-suite/cdQA/blob/master/examples/tutorial-first-steps-cdqa.ipynb)   |
+| [2] Using the PDF converter      | CPU or GPU | [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/cdqa-suite/cdQA/master?filepath=examples%2Ftutorial-use-pdf-converter.ipynb) [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cdqa-suite/cdQA/blob/master/examples/tutorial-use-pdf-converter.ipynb) |
+| [3] Training the reader on SQuAD | GPU        | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/cdqa-suite/cdQA/blob/master/examples/tutorial-train-reader-squad.ipynb)                                                                                                                                                         |
 
 Binder and Google Colaboratory provide temporary environments and may be slow to start but we recommend them if you want to get started with `cdQA` easily.
 
