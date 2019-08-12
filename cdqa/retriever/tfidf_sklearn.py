@@ -91,7 +91,7 @@ class TfidfRetriever(BaseEstimator):
                  preprocessor=None,
                  tokenizer=None,
                  stop_words='english',
-                 token_pattern='(?u)\b\w\w+\b',
+                 token_pattern=r"(?u)\b\w\w+\b",
                  ngram_range=(1, 2),
                  max_df=0.85,
                  min_df=2,
