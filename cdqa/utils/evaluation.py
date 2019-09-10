@@ -98,7 +98,7 @@ def evaluate_reader(dataset_file, prediction_file, expected_version="1.1"):
         [description]
     """
 
-    with open(dataset_file, 'r') as dataset_file:
+    with open(dataset_file, "r") as dataset_file:
         dataset_json = json.load(dataset_file)
         if dataset_json["version"] != expected_version:
             print(
@@ -109,7 +109,7 @@ def evaluate_reader(dataset_file, prediction_file, expected_version="1.1"):
                 file=sys.stderr,
             )
         dataset = dataset_json["data"]
-    with open(prediction_file, 'r') as prediction_file:
+    with open(prediction_file, "r") as prediction_file:
         predictions = json.load(prediction_file)
 
     return evaluate(dataset, predictions)
@@ -131,7 +131,7 @@ def evaluate_pipeline(cdqa_pipeline, annotated_json):
 
     """
 
-    with open(annotated_json, 'r') as file:
+    with open(annotated_json, "r") as file:
         data = json.load(file)
     all_predictions = dict()
     articles = data["data"]
