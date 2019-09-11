@@ -7,6 +7,7 @@ import argparse
 import tqdm
 import json
 import sys
+import os
 
 from tqdm.autonotebook import tqdm
 
@@ -115,7 +116,7 @@ def evaluate_reader(dataset_file, prediction_file, expected_version="1.1"):
     return evaluate(dataset, predictions)
 
 
-def evaluate_pipeline(cdqa_pipeline, annotated_json):
+def evaluate_pipeline(cdqa_pipeline, annotated_json, output_dir="./results"):
     """Evaluation method for a whole pipeline (retriever + reader)
 
     Parameters
@@ -124,25 +125,61 @@ def evaluate_pipeline(cdqa_pipeline, annotated_json):
         Pipeline to be evaluated
     annotated_json: str
         path to json file in SQuAD format with annotated questions and answers
+    output_dir: str
+        path to directory where results and predictions will be saved. If None,
+        no file will be saved
 
     Returns
     -------
     A dictionary with exact match and f1 scores
 
     """
+    if dir is not None:
+        dir = os.path.expanduser(dir)
+        if not os.path.exists(dir):
+            os.makedirs(dir)
+        preds_path = os.path.join(dir, "all_predictions.json")
+        results_path = os.path.join(dir, "results.json")
+
+    queries = _get_queries_list(annotated_json)
+    all_predictions = _pipeline_predictions(cdqa_pipeline, queries)
+    if dir is not None:
+        with open(preds_path, "w") as f:
+            json.dump(all_predictions, f)
+
+    results = evaluate(data["data"], all_predictions)
+    if dir is not None:
+        with open(results_path, "w") as f:
+            json.dump(results, f)
+
+    print(results)
+
+    return results
+
+
+def _get_queries_list(annotated_json):
 
     with open(annotated_json, "r") as file:
         data = json.load(file)
-    all_predictions = dict()
+
+    queries = []
     articles = data["data"]
-    for article in tqdm(articles):
+    for article in articles:
         paragraphs = article["paragraphs"]
         for paragraph in paragraphs:
             questions = paragraph["qas"]
             for question in questions:
                 query = question["question"]
                 id = question["id"]
-                prediction = cdqa_pipeline.predict(X=query)
-                all_predictions[id] = prediction[0]
+                queries.append((id, query))
 
-    return evaluate(data["data"], all_predictions)
+    return queries
+
+
+def _pipeline_predictions(cdqa_pipeline, queries):
+
+    all_predictions = dict()
+    for id, query in tqdm(all_queries):
+        all_predictions[id] = cdqa_pipeline.predict(X=query)[0]
+
+    return all_predictions
