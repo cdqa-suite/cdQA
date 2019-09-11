@@ -138,16 +138,22 @@ def evaluate_pipeline(cdqa_pipeline, annotated_json, output_dir="./results"):
         dir = os.path.expanduser(output_dir)
         if not os.path.exists(dir):
             os.makedirs(dir)
+        dir = os.path.join(dir, annotated_json.split("/")[-1][:-5])
+        if not os.path.exists(dir):
+            os.makedirs(dir)
         preds_path = os.path.join(dir, "all_predictions.json")
         results_path = os.path.join(dir, "results.json")
 
-    queries = _get_queries_list(annotated_json)
+    with open(annotated_json, "r") as file:
+        data_dict = json.load(file)
+
+    queries = _get_queries_list(data_dict)
     all_predictions = _pipeline_predictions(cdqa_pipeline, queries)
     if dir is not None:
         with open(preds_path, "w") as f:
             json.dump(all_predictions, f)
 
-    results = evaluate(data["data"], all_predictions)
+    results = evaluate(data_dict["data"], all_predictions)
     if dir is not None:
         with open(results_path, "w") as f:
             json.dump(results, f)
@@ -157,13 +163,10 @@ def evaluate_pipeline(cdqa_pipeline, annotated_json, output_dir="./results"):
     return results
 
 
-def _get_queries_list(annotated_json):
-
-    with open(annotated_json, "r") as file:
-        data = json.load(file)
+def _get_queries_list(data_dict):
 
     queries = []
-    articles = data["data"]
+    articles = data_dict["data"]
     for article in articles:
         paragraphs = article["paragraphs"]
         for paragraph in paragraphs:
