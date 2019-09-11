@@ -134,8 +134,8 @@ def evaluate_pipeline(cdqa_pipeline, annotated_json, output_dir="./results"):
     A dictionary with exact match and f1 scores
 
     """
-    if dir is not None:
-        dir = os.path.expanduser(dir)
+    if output_dir is not None:
+        dir = os.path.expanduser(output_dir)
         if not os.path.exists(dir):
             os.makedirs(dir)
         preds_path = os.path.join(dir, "all_predictions.json")
@@ -179,7 +179,7 @@ def _get_queries_list(annotated_json):
 def _pipeline_predictions(cdqa_pipeline, queries):
 
     all_predictions = dict()
-    for id, query in tqdm(all_queries):
+    for id, query in tqdm(queries):
         all_predictions[id] = cdqa_pipeline.predict(X=query)[0]
 
     return all_predictions
