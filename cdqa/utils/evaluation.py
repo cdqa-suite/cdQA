@@ -149,12 +149,12 @@ def evaluate_pipeline(cdqa_pipeline, annotated_json, output_dir="./results"):
 
     queries = _get_queries_list(data_dict)
     all_predictions = _pipeline_predictions(cdqa_pipeline, queries)
-    if dir is not None:
+    if output_dir is not None:
         with open(preds_path, "w") as f:
             json.dump(all_predictions, f)
 
     results = evaluate(data_dict["data"], all_predictions)
-    if dir is not None:
+    if output_dir is not None:
         with open(results_path, "w") as f:
             json.dump(results, f)
 
