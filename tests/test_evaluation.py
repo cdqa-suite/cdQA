@@ -49,7 +49,7 @@ def test_evaluate_pipeline():
     cdqa_pipeline = QAPipeline(reader="./models/bert_qa_vCPU-sklearn.joblib", n_jobs=-1)
     cdqa_pipeline.fit_retriever(X=df)
 
-    eval_dict = evaluate_pipeline(cdqa_pipeline, "./test_data.json")
+    eval_dict = evaluate_pipeline(cdqa_pipeline, "./test_data.json", output_dir=None)
 
     assert eval_dict["exact_match"] > 0.8
 
