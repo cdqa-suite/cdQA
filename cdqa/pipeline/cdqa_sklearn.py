@@ -22,10 +22,8 @@ class QAPipeline(BaseEstimator):
         dataframe containing your corpus of documents metadata
         header should be of format: title, paragraphs.
     reader: str (path to .joblib) or .joblib object of an instance of BertQA (BERT model with sklearn wrapper), optional
-    bert_version: str
-        Bert pre-trained model selected in the list: bert-base-uncased,
-        bert-large-uncased, bert-base-cased, bert-large-cased, bert-base-multilingual-uncased,
-        bert-base-multilingual-cased, bert-base-chinese.
+    retrieve_by_doc: bool (default: False). If Retriever will rank by documents
+        or by paragraphs.
     kwargs: kwargs for BertQA(), BertProcessor() and TfidfRetriever()
         Please check documentation for these classes
 
