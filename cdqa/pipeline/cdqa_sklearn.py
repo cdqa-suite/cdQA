@@ -45,7 +45,7 @@ class QAPipeline(BaseEstimator):
 
     """
 
-    def __init__(self, reader=None, **kwargs):
+    def __init__(self, reader=None, retrieve_by_doc=True, **kwargs):
 
         # Separating kwargs
         kwargs_bertqa = {
@@ -79,32 +79,7 @@ class QAPipeline(BaseEstimator):
 
         self.retriever = TfidfRetriever(**kwargs_retriever)
 
-    def fit(self, X=None, y=None):
-        """ Fit the QAPipeline retriever to a list of documents in a dataframe.
-
-        This function is deprecated and will be removed in a future version of cdQA,
-        please use fit_retriever instead.
-
-        Parameters
-        ----------
-        X: pandas.Dataframe
-            Dataframe with the following columns: "title", "paragraphs"
-
-        """
-
-        warnings.warn(
-            "This function is deprecated and will be removed in a future version of cdQA, \
-        please use fit_retriever instead",
-            DeprecationWarning,
-        )
-
-        self.metadata = X
-        self.metadata["content"] = self.metadata["paragraphs"].apply(
-            lambda x: " ".join(x)
-        )
-        self.retriever.fit(self.metadata["content"])
-
-        return self
+        self.retrieve_by_doc = retrieve_by_doc
 
     def fit_retriever(self, X=None, y=None):
         """ Fit the QAPipeline retriever to a list of documents in a dataframe.
@@ -201,7 +176,7 @@ class QAPipeline(BaseEstimator):
             )
 
     def to(self, device):
-        """ Send reader to CPU if device=='cpu' or to GPU if device=='cuda'
+        """ Send reade to CPU if device=='cpu' or to GPU if device=='cuda'
         """
         if device not in ("cpu", "cuda"):
             raise ValueError("Attribute device should be 'cpu' or 'cuda'.")
