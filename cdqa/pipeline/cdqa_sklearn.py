@@ -89,10 +89,14 @@ class QAPipeline(BaseEstimator):
             Dataframe with the following columns: "title", "paragraphs"
         """
 
-        self.metadata = X
-        self.metadata["content"] = self.metadata["paragraphs"].apply(
-            lambda x: " ".join(x)
-        )
+        if self.retrieve_by_doc:
+            self.metadata = X
+            self.metadata["content"] = self.metadata["paragraphs"].apply(
+                lambda x: " ".join(x)
+            )
+        else:
+            self.metadata = self._expand_paragraphs(X)
+
         self.retriever.fit(self.metadata["content"])
 
         return self
@@ -141,6 +145,7 @@ class QAPipeline(BaseEstimator):
                 question=X,
                 closest_docs_indices=closest_docs_indices,
                 metadata=self.metadata,
+                retrieve_by_doc=self.retrieve_by_doc
             )
             examples, features = self.processor_predict.fit_transform(X=squad_examples)
             prediction = self.reader.predict(
@@ -198,3 +203,16 @@ class QAPipeline(BaseEstimator):
         self.reader.model.cuda()
         self.reader.device = torch.device("cuda")
         return self
+
+    @staticmethod
+    def _expand_paragraphs(df):
+        # Snippet taken from: https://stackoverflow.com/a/48532692/11514226
+        lst_col = "paragraphs"
+        df = pd.DataFrame(
+            {
+                col: np.repeat(df[col].values, df[lst_col].str.len())
+                for col in df.columns.drop(lst_col)
+            }
+        ).assign(**{lst_col: np.concatenate(df[lst_col].values)})[df.columns]
+        df["content"] = df["paragraphs"]
+        return df.drop("paragraphs", axis=1)
