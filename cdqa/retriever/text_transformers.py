@@ -32,9 +32,10 @@
 import numpy as np
 import scipy.sparse as sp
 from sklearn.base import BaseEstimator, TransformerMixin
-from sklearn.utils.validation import check_is_fitted, check_array
+from sklearn.utils.validation import check_is_fitted, check_array, FLOAT_DTYPES
 from sklearn.feature_extraction.text import _document_frequency
 from sklearn.preprocessing import normalize
+
 
 class BM25Transformer(BaseEstimator, TransformerMixin):
     """
@@ -69,7 +70,7 @@ class BM25Transformer(BaseEstimator, TransformerMixin):
         X : sparse matrix, [n_samples, n_features]
             document-term matrix
         """
-        X = check_array(X, accept_sparse=('csr', 'csc'))
+        X = check_array(X, accept_sparse=("csr", "csc"))
         if not sp.issparse(X):
             X = sp.csc_matrix(X)
         if self.use_idf:
@@ -77,24 +78,8 @@ class BM25Transformer(BaseEstimator, TransformerMixin):
             df = _document_frequency(X)
             idf = np.log((n_samples - df + 0.5) / (df + 0.5))
             self._idf_diag = sp.spdiags(idf, diags=0, m=n_features, n=n_features)
-        return self
 
-    def transform(self, X, copy=True):
-        """
-        Parameters
-        ----------
-        X : sparse matrix, [n_samples, n_features]
-            document-term matrix
-        copy : boolean, optional (default=True)
-        """
-        if hasattr(X, "dtype") and np.issubdtype(X.dtype, np.float):
-            # preserve float family dtype
-            X = sp.csr_matrix(X, copy=copy)
-        else:
-            # convert counts or binary occurrences to floats
-            X = sp.csr_matrix(X, dtype=np.float64, copy=copy)
-
-        n_samples, n_features = X.shape
+        # Create BM25 features
 
         # Document length (number of terms) in each row
         # Shape is (n_samples, 1)
@@ -121,20 +106,57 @@ class BM25Transformer(BaseEstimator, TransformerMixin):
         )
         X = sp.csr_matrix((data, X.indices, X.indptr), shape=X.shape)
 
-        if self.use_idf:
-            check_is_fitted(self, "_idf_diag", "idf vector is not fitted")
-
-            expected_n_features = self._idf_diag.shape[0]
-            if n_features != expected_n_features:
-                raise ValueError(
-                    "Input has n_features=%d while the model"
-                    " has been trained with n_features=%d"
-                    % (n_features, expected_n_features)
-                )
-            # *= doesn't work
-            X = X * self._idf_diag
-
         if self.norm:
             X = normalize(X, norm=self.norm, copy=False)
 
-        return X
+        self._doc_matrix = X
+        return self
+
+    def transform(self, X, copy=True):
+        """
+        Parameters
+        ----------
+        X : sparse matrix, [n_samples, n_features]
+            document-term query matrix
+        copy : boolean, optional (default=True)
+
+        Returns
+        -------
+        scores : sparse matrix, [n_queries, n_documents]
+            scores from BM25 statics for each document with respect to each query
+
+        """
+        X = check_array(X, accept_sparse="csr", dtype=FLOAT_DTYPES, copy=copy)
+        if not sp.issparse(X):
+            X = sp.csr_matrix(X, dtype=np.float64)
+
+        n_samples, n_features = X.shape
+
+        expected_n_features = self._doc_matrix.shape[1]
+        if n_features != expected_n_features:
+            raise ValueError(
+                "Input has n_features=%d while the model"
+                " has been trained with n_features=%d"
+                % (n_features, expected_n_features)
+            )
+
+        if self.use_idf:
+            check_is_fitted(self, "_idf_diag", "idf vector is not fitted")
+            X = sp.csr_matrix(X.toarray() * self._idf_diag.diagonal())
+
+        scores = X @ self._doc_matrix.T
+        return scores
+
+    @property
+    def idf_(self):
+        # if _idf_diag is not set, this will raise an attribute error,
+        # which means hasattr(self, "idf_") is False
+        return np.ravel(self._idf_diag.sum(axis=0))
+
+    @idf_.setter
+    def idf_(self, value):
+        value = np.asarray(value, dtype=np.float64)
+        n_features = value.shape[0]
+        self._idf_diag = sp.spdiags(
+            value, diags=0, m=n_features, n=n_features, format="csr"
+        )
