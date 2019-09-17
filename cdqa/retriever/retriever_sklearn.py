@@ -215,6 +215,12 @@ class BM25Retriever(BaseEstimator):
         maximum number of top articles (or paragraphs) to retrieve
     verbose : bool, optional
         If true, all of the warnings related to data processing will be printed.
+    k1 : float, optional (default=2.0)
+        term k1 in the BM25 formula
+    b : float, optional (default=0.75)
+        term b in the BM25 formula
+    floor : float or None, optional (default=None)
+        floor value for idf terms
 
     Attributes
     ----------
@@ -253,6 +259,9 @@ class BM25Retriever(BaseEstimator):
         paragraphs=None,
         top_n=20,
         verbose=False,
+        k1=2.0,
+        b=0.75,
+        floor=None,
     ):
 
         self.lowercase = lowercase
@@ -267,6 +276,9 @@ class BM25Retriever(BaseEstimator):
         self.paragraphs = paragraphs
         self.top_n = top_n
         self.verbose = verbose
+        self.k1 = k1
+        self.b = b
+        self.floor = floor
 
     def fit(self, X, y=None):
 
@@ -280,6 +292,9 @@ class BM25Retriever(BaseEstimator):
             max_df=self.max_df,
             min_df=self.min_df,
             vocabulary=self.vocabulary,
+            k1=self.k1,
+            b=self.b,
+            floor=self.floor,
         )
         self.vectorizer.fit(X)
 

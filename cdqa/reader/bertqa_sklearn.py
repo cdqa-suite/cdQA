@@ -1015,7 +1015,7 @@ class BertProcessor(BaseEstimator, TransformerMixin):
         max_query_length=64,
         verbose=False,
         tokenizer=None,
-        n_jobs=-1,
+        n_jobs=1,
     ):
 
         self.bert_model = bert_model

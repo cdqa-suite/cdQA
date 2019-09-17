@@ -50,18 +50,23 @@ class BM25Transformer(BaseEstimator, TransformerMixin):
     use_idf : boolean, optional (default=True)
         Enable inverse-document-frequency reweighting
     k1 : float, optional (default=2.0)
+        term k1 in the BM25 formula
     b : float, optional (default=0.75)
+        term b in the BM25 formula
+    floor : float or None, optional (default=None)
+        floor value for idf terms
     References
     ----------
     Okapi BM25: a non-binary model - Introduction to Information Retrieval
     http://nlp.stanford.edu/IR-book/html/htmledition/okapi-bm25-a-non-binary-model-1.html
     """
 
-    def __init__(self, norm=None, use_idf=True, k1=2.0, b=0.75):
+    def __init__(self, norm=None, use_idf=True, k1=2.0, b=0.75, floor=None):
         self.norm = norm
         self.use_idf = use_idf
         self.k1 = k1
         self.b = b
+        self.floor = floor
 
     def fit(self, X):
         """
@@ -77,6 +82,8 @@ class BM25Transformer(BaseEstimator, TransformerMixin):
             n_samples, n_features = X.shape
             df = _document_frequency(X)
             idf = np.log((n_samples - df + 0.5) / (df + 0.5))
+            if self.floor is not None:
+                idf = idf * (idf > self.floor) + self.floor * (idf < self.floor)
             self._idf_diag = sp.spdiags(idf, diags=0, m=n_features, n=n_features)
 
         # Create BM25 features
