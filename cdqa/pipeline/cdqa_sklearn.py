@@ -11,10 +11,7 @@ from cdqa.retriever import TfidfRetriever, BM25Retriever
 from cdqa.utils.converters import generate_squad_examples
 from cdqa.reader import BertProcessor, BertQA
 
-RETRIEVERS = {
-             'bm25': BM25Retriever,
-             'tfidf': TfidfRetriever
-             }
+RETRIEVERS = {"bm25": BM25Retriever, "tfidf": TfidfRetriever}
 
 
 class QAPipeline(BaseEstimator):
@@ -48,12 +45,14 @@ class QAPipeline(BaseEstimator):
 
     """
 
-    def __init__(self, reader=None, retriever='bm25', retrieve_by_doc=False, **kwargs):
+    def __init__(self, reader=None, retriever="bm25", retrieve_by_doc=False, **kwargs):
 
         if retriever not in RETRIEVERS:
-            raise ValueError("You provided a type of retriever that is not supported. " + \
-                             "Please provide a retriver in the following list: " + \
-                             str(list(RETRIEVERS.keys())))
+            raise ValueError(
+                "You provided a type of retriever that is not supported. "
+                + "Please provide a retriver in the following list: "
+                + str(list(RETRIEVERS.keys()))
+            )
 
         retriever_class = RETRIEVERS[retriever]
 
