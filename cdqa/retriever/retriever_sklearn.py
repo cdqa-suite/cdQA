@@ -56,7 +56,7 @@ class TfidfRetriever(BaseEstimator):
         is determined from the input documents. (default is None)
     paragraphs : iterable
         an iterable which yields either str, unicode or file objects
-    top_n : int
+    top_n : int (default 20)
         maximum number of top articles (or paragraphs) to retrieve
     verbose : bool, optional
         If true, all of the warnings related to data processing will be printed.
@@ -70,7 +70,7 @@ class TfidfRetriever(BaseEstimator):
 
     Examples
     --------
-    >>> from cdqa.retriever.tfidf_sklearn import TfidfRetriever
+    >>> from cdqa.retriever import TfidfRetriever
 
     >>> retriever = TfidfRetriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
     >>> retriever.fit(X=df['content'])
@@ -99,7 +99,7 @@ class TfidfRetriever(BaseEstimator):
         min_df=2,
         vocabulary=None,
         paragraphs=None,
-        top_n=3,
+        top_n=20,
         verbose=False,
     ):
 
@@ -163,9 +163,9 @@ class TfidfRetriever(BaseEstimator):
 
 class BM25Retriever(BaseEstimator):
     """
-    A scikit-learn estimator for BM25Retriever. Trains a tf-idf matrix from a corpus
-    of documents then finds the most N similar documents of a given input document by
-    taking the dot product of the vectorized input document and the trained tf-idf matrix.
+    A scikit-learn estimator for BM25Retriever. Trains a matrix based on BM25 statistics
+    from a corpus of documents then finds the most N similar documents of a given input
+    query by computing the BM25 score for each document based on the query.
 
     Parameters
     ----------
@@ -211,23 +211,20 @@ class BM25Retriever(BaseEstimator):
         is determined from the input documents. (default is None)
     paragraphs : iterable
         an iterable which yields either str, unicode or file objects
-    top_n : int
+    top_n : int (default 20)
         maximum number of top articles (or paragraphs) to retrieve
     verbose : bool, optional
         If true, all of the warnings related to data processing will be printed.
 
     Attributes
     ----------
-    vectorizer : TfidfVectorizer
-        See https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html
-    tfidf_matrix : sparse matrix, [n_samples, n_features]
-        Tf-idf-weighted document-term matrix.
+    vectorizer : BM25Vectorizer
 
     Examples
     --------
-    >>> from cdqa.retriever.tfidf_sklearn import TfidfRetriever
+    >>> from cdqa.retriever import BM25Retriever
 
-    >>> retriever = TfidfRetriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
+    >>> retriever = BM25Retriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
     >>> retriever.fit(X=df['content'])
     >>> closest_docs_indices = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
 
@@ -236,7 +233,7 @@ class BM25Retriever(BaseEstimator):
     >>>     for paragraph in row['paragraphs']:
     >>>         paragraphs.append({'index': index, 'context': paragraph})
 
-    >>> retriever = TfidfRetriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
+    >>> retriever = BM25Retriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
     >>> retriever.fit(X=[paragraph['context'] for paragraph in paragraphs])
     >>> closest_docs_indices = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
 
@@ -254,7 +251,7 @@ class BM25Retriever(BaseEstimator):
         min_df=2,
         vocabulary=None,
         paragraphs=None,
-        top_n=3,
+        top_n=20,
         verbose=False,
     ):
 
@@ -291,7 +288,7 @@ class BM25Retriever(BaseEstimator):
     def predict(self, X, metadata):
 
         t0 = time.time()
-        scores = pd.DataFrame(self.vectorizer.transform([X]))
+        scores = pd.DataFrame(self.vectorizer.transform([X]).toarray().squeeze())
         closest_docs_indices = (
             scores.sort_values(by=0, ascending=False).index[: self.top_n].values
         )
