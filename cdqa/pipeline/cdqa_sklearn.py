@@ -7,9 +7,9 @@ import torch
 
 from sklearn.base import BaseEstimator
 
-from cdqa.retriever.tfidf_sklearn import TfidfRetriever
+from cdqa.retriever import TfidfRetriever
 from cdqa.utils.converters import generate_squad_examples
-from cdqa.reader.bertqa_sklearn import BertProcessor, BertQA
+from cdqa.reader import BertProcessor, BertQA
 
 
 class QAPipeline(BaseEstimator):

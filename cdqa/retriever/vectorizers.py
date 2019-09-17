@@ -1,6 +1,6 @@
 import numpy as np
-from .text_transformers import BM25Transformer
 from sklearn.feature_extraction.text import CountVectorizer
+from .text_transformers import BM25Transformer
 
 
 class BM25Vectorizer(CountVectorizer):
