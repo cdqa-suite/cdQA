@@ -8,9 +8,17 @@ from sklearn.base import BaseEstimator
 from .vectorizers import BM25Vectorizer
 
 class BaseRetriever(BaseEstimator, ABC):
+    """
+    Abstract base class for all Retriever classes.
+    All retrievers should inherit from this class.
+    Each retriever class should implement a _fit_vectorizer method and a
+    _compute_scores method
 
-    def __init__(self, vectorizer, verbose=False):
+    """
+
+    def __init__(self, vectorizer, top_n=10, verbose=False):
         self.vectorizer = vectorizer
+        self.top_n = top_n
         self.verbose = verbose
 
     def fit(self, X, y=None):
@@ -26,9 +34,7 @@ class BaseRetriever(BaseEstimator, ABC):
         pass
 
     def predict(self, X):
-
         t0 = time.time()
-        #scores = self.vectorizer.transform([X]).toarray().squeeze()
         scores = self._compute_scores(X)
         idx_scores = [(idx, score) for idx, score in enumerate(scores)]
         best_idx_scores = OrderedDict(sorted(idx_scores, key=(lambda tup: tup[1]), reverse=True)[:self.top_n])
@@ -146,10 +152,19 @@ class TfidfRetriever(BaseRetriever):
         max_df=0.85,
         min_df=2,
         vocabulary=None,
-        paragraphs=None,
         top_n=20,
         verbose=False,
     ):
+        self.lowercase = lowercase
+        self.preprocessor = preprocessor
+        self.tokenizer = tokenizer
+        self.stop_words = stop_words
+        self.token_pattern = token_pattern
+        self.ngram_range = ngram_range
+        self.max_df = max_df
+        self.min_df = min_df
+        self.vocabulary = vocabulary
+
         vectorizer = TfidfVectorizer(
             lowercase=self.lowercase,
             preprocessor=self.preprocessor,
@@ -161,7 +176,7 @@ class TfidfRetriever(BaseRetriever):
             min_df=self.min_df,
             vocabulary=self.vocabulary,
         )
-        super().__init__(vectorizer, verbose)
+        super().__init__(vectorizer, top_n, verbose)
 
     def _fit_vectorizer(self, X, y=None):
         self.tfidf_matrix = self.vectorizer.fit_transform(X['content'])
@@ -268,7 +283,6 @@ class BM25Retriever(BaseRetriever):
         max_df=0.85,
         min_df=2,
         vocabulary=None,
-        paragraphs=None,
         top_n=20,
         verbose=False,
         k1=2.0,
@@ -285,9 +299,6 @@ class BM25Retriever(BaseRetriever):
         self.max_df = max_df
         self.min_df = min_df
         self.vocabulary = vocabulary
-        self.paragraphs = paragraphs
-        self.top_n = top_n
-        self.verbose = verbose
         self.k1 = k1
         self.b = b
         self.floor = floor
@@ -306,7 +317,7 @@ class BM25Retriever(BaseRetriever):
             b=self.b,
             floor=self.floor,
         )
-        super().__init__(vectorizer, verbose)
+        super().__init__(vectorizer, top_n, verbose)
 
     def _fit_vectorizer(self, X, y=None):
         self.vectorizer.fit(X['content'])
