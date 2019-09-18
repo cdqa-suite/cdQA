@@ -74,15 +74,27 @@ def evaluate(dataset, predictions, unique_pred=True):
                     increm_em = metric_max_over_ground_truths(
                         exact_match_score, prediction, ground_truths
                     )
-                    increm_f1 = metric_max_over_ground_truths(f1_score, prediction, ground_truths)
+                    increm_f1 = metric_max_over_ground_truths(
+                        f1_score, prediction, ground_truths
+                    )
                 else:
                     preds = predictions[qa["id"]]
-                    increm_em = max([metric_max_over_ground_truths(
-                        exact_match_score, prediction, ground_truths
-                    ) for prediction in preds])
-                    increm_f1 = max([metric_max_over_ground_truths(
-                        f1_score, prediction, ground_truths
-                    ) for prediction in preds])
+                    increm_em = max(
+                        [
+                            metric_max_over_ground_truths(
+                                exact_match_score, prediction, ground_truths
+                            )
+                            for prediction in preds
+                        ]
+                    )
+                    increm_f1 = max(
+                        [
+                            metric_max_over_ground_truths(
+                                f1_score, prediction, ground_truths
+                            )
+                            for prediction in preds
+                        ]
+                    )
 
                 exact_match += increm_em
                 f1 += increm_f1
@@ -128,7 +140,13 @@ def evaluate_reader(dataset_file, prediction_file, expected_version="1.1"):
     return evaluate(dataset, predictions)
 
 
-def evaluate_pipeline(cdqa_pipeline, annotated_json, output_dir="./results", n_predictions=None, verbose=True):
+def evaluate_pipeline(
+    cdqa_pipeline,
+    annotated_json,
+    output_dir="./results",
+    n_predictions=None,
+    verbose=True,
+):
     """Evaluation method for a whole pipeline (retriever + reader)
 
     Parameters
