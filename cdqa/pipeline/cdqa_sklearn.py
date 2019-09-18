@@ -143,7 +143,7 @@ class QAPipeline(BaseEstimator):
                 question=X,
                 closest_docs_indices=closest_docs_indices,
                 metadata=self.metadata,
-                retrieve_by_doc=self.retrieve_by_doc
+                retrieve_by_doc=self.retrieve_by_doc,
             )
             examples, features = self.processor_predict.fit_transform(X=squad_examples)
             prediction = self.reader.predict(
