@@ -781,7 +781,7 @@ def write_predictions(
                 all_nbest_json[example.qas_id] = nbest_json
 
         best_dict = nbest_json[0]
-        best_dict["qas_id"] = example.qas_id
+        best_dict["tmp_qas_id"] = example.qas_id
         best_dict["title"] = example.title
         best_dict["paragraph"] = example.paragraph
         best_dict["retriever_score"] = example.retriever_score
@@ -803,7 +803,7 @@ def write_predictions(
         final_predictions_sorted[0]["final_score"],
     )
 
-    return_list = [best_prediction, final_predictions]
+    return_list = [best_prediction, final_predictions_sorted]
 
     if n_predictions:
         n_best_predictions_list = _n_best_predictions(
