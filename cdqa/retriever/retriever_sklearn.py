@@ -128,18 +128,8 @@ class TfidfRetriever(BaseRetriever):
     >>> from cdqa.retriever import TfidfRetriever
 
     >>> retriever = TfidfRetriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
-    >>> retriever.fit(X=df['content'])
+    >>> retriever.fit(X=df)
     >>> best_idx_scores = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
-
-    >>> paragraphs = []
-    >>> for index, row in tqdm(df.iterrows()):
-    >>>     for paragraph in row['paragraphs']:
-    >>>         paragraphs.append({'index': index, 'context': paragraph})
-
-    >>> retriever = TfidfRetriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
-    >>> retriever.fit(X=[paragraph['context'] for paragraph in paragraphs])
-    >>> best_idx_scores = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
-
     """
 
     def __init__(
@@ -259,17 +249,8 @@ class BM25Retriever(BaseRetriever):
     >>> from cdqa.retriever import BM25Retriever
 
     >>> retriever = BM25Retriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
-    >>> retriever.fit(X=df['content'])
-    >>> closest_docs_indices = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
-
-    >>> paragraphs = []
-    >>> for index, row in tqdm(df.iterrows()):
-    >>>     for paragraph in row['paragraphs']:
-    >>>         paragraphs.append({'index': index, 'context': paragraph})
-
-    >>> retriever = BM25Retriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
-    >>> retriever.fit(X=[paragraph['context'] for paragraph in paragraphs])
-    >>> closest_docs_indices = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
+    >>> retriever.fit(X=df)
+    >>> best_idx_scores = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
 
     """
 

@@ -146,7 +146,7 @@ class BM25Vectorizer(CountVectorizer):
 
     b : float, optional (default=0.75)
         term b in the BM25 formula
-        
+
     floor : float or None, optional (default=None)
         floor value for idf terms
 
