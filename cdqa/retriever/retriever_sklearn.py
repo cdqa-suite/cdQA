@@ -7,13 +7,13 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.base import BaseEstimator
 from .vectorizers import BM25Vectorizer
 
+
 class BaseRetriever(BaseEstimator, ABC):
     """
     Abstract base class for all Retriever classes.
     All retrievers should inherit from this class.
     Each retriever class should implement a _fit_vectorizer method and a
     _compute_scores method
-
     """
 
     def __init__(self, vectorizer, top_n=10, verbose=False):
@@ -37,7 +37,9 @@ class BaseRetriever(BaseEstimator, ABC):
         t0 = time.time()
         scores = self._compute_scores(X)
         idx_scores = [(idx, score) for idx, score in enumerate(scores)]
-        best_idx_scores = OrderedDict(sorted(idx_scores, key=(lambda tup: tup[1]), reverse=True)[:self.top_n])
+        best_idx_scores = OrderedDict(
+            sorted(idx_scores, key=(lambda tup: tup[1]), reverse=True)[: self.top_n]
+        )
         closest_docs_indices = list(best_idx_scores.keys())
 
         # inspired from https://github.com/facebookresearch/DrQA/blob/50d0e49bb77fe0c6e881efb4b6fe2e61d3f92509/scripts/reader/interactive.py#L63
@@ -57,7 +59,6 @@ class BaseRetriever(BaseEstimator, ABC):
             print("Time: {} seconds".format(round(time.time() - t0, 5)))
 
         return best_idx_scores
-
 
 
 class TfidfRetriever(BaseRetriever):
@@ -179,7 +180,7 @@ class TfidfRetriever(BaseRetriever):
         super().__init__(vectorizer, top_n, verbose)
 
     def _fit_vectorizer(self, X, y=None):
-        self.tfidf_matrix = self.vectorizer.fit_transform(X['content'])
+        self.tfidf_matrix = self.vectorizer.fit_transform(X["content"])
         return self
 
     def _compute_scores(self, X):
@@ -320,7 +321,7 @@ class BM25Retriever(BaseRetriever):
         super().__init__(vectorizer, top_n, verbose)
 
     def _fit_vectorizer(self, X, y=None):
-        self.vectorizer.fit(X['content'])
+        self.vectorizer.fit(X["content"])
         return self
 
     def _compute_scores(self, X):

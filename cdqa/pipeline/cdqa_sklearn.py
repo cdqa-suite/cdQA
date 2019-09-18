@@ -125,27 +125,18 @@ class QAPipeline(BaseEstimator):
 
         return self
 
-    def predict(self, X=None, return_logit=False, n_predictions=None):
+    def predict(self, X=None, n_predictions=None, return_pred_list=False):
         """ Compute prediction of an answer to a question
 
         Parameters
         ----------
-        X: str or list of strings
-            Sample (question) or list of samples to perform a prediction on
-
-        return_logit: boolean
-            Whether to return logit of best answer or not. Default: False
+        X: str
+            Sample (question) to perform a prediction on
 
         Returns
         -------
         If X is str
-        prediction: tuple (answer, title, paragraph)
-
-        If X is list os strings
-        predictions: list of tuples (answer, title, paragraph)
-
-        If return_logits is True, each prediction tuple will have the following
-        structure: (answer, title, paragraph, best logit)
+        prediction: tuple (answer, title, paragraph, score/logit)
 
         """
         if isinstance(X, str):
@@ -158,35 +149,16 @@ class QAPipeline(BaseEstimator):
             )
             examples, features = self.processor_predict.fit_transform(X=squad_examples)
             prediction = self.reader.predict(
-                (examples, features), return_logit, n_predictions
+                X=(examples, features),
+                n_predictions=n_predictions,
+                return_pred_list=return_pred_list,
             )
             return prediction
 
-        elif isinstance(X, list):
-            predictions = []
-            for query in X:
-                best_idx_scores = self.retriever.predict(
-                    query
-                )
-                squad_examples = generate_squad_examples(
-                    question=query,
-                    best_idx_scores=best_idx_scores,
-                    metadata=self.metadata,
-                )
-                examples, features = self.processor_predict.fit_transform(
-                    X=squad_examples
-                )
-                pred = self.reader.predict(
-                    (examples, features), return_logit, n_predictions
-                )
-                predictions.append(pred)
-
-            return predictions
-
         else:
             raise TypeError(
-                "The input is not a string or a list. \
-                            Please provide a string or a list of strings as input"
+                "The input is not a string. \
+                            Please provide a string as input."
             )
 
     def to(self, device):

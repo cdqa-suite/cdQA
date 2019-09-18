@@ -47,7 +47,7 @@ def df2squad(df, squad_version="v1.1", output_dir=None, filename=None):
     json_data["version"] = squad_version
     json_data["data"] = []
 
-    for index, row in tqdm(df.iterrows()):
+    for idx, row in tqdm(df.iterrows()):
         temp = {"title": row["title"], "paragraphs": []}
         for paragraph in row["paragraphs"]:
             temp["paragraphs"].append({"context": paragraph, "qas": []})
@@ -89,9 +89,9 @@ def generate_squad_examples(question, best_idx_scores, metadata, retrieve_by_doc
 
     squad_examples = []
 
-    metadata_sliced = metadata.loc[best_idx_scores]
+    metadata_sliced = metadata.loc[best_idx_scores.keys()]
 
-    for index, row in metadata_sliced.iterrows():
+    for idx, row in metadata_sliced.iterrows():
         temp = {"title": row["title"], "paragraphs": []}
 
         if retrieve_by_doc:
@@ -104,6 +104,7 @@ def generate_squad_examples(question, best_idx_scores, metadata, retrieve_by_doc
                                 "answers": [],
                                 "question": question,
                                 "id": str(uuid.uuid4()),
+                                "retriever_score": best_idx_scores[idx],
                             }
                         ],
                     }
@@ -113,7 +114,12 @@ def generate_squad_examples(question, best_idx_scores, metadata, retrieve_by_doc
                 {
                     "context": row["content"],
                     "qas": [
-                        {"answers": [], "question": question, "id": str(uuid.uuid4())}
+                        {
+                            "answers": [],
+                            "question": question,
+                            "id": str(uuid.uuid4()),
+                            "retriever_score": best_idx_scores[idx],
+                        }
                     ],
                 }
             ]
