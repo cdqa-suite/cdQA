@@ -1,12 +1,60 @@
 import pandas as pd
 import prettytable
 import time
+from abc import ABC, abstractmethod
+from collections import OrderedDict
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.base import BaseEstimator
 from .vectorizers import BM25Vectorizer
 
+class BaseRetriever(BaseEstimator, ABC):
 
-class TfidfRetriever(BaseEstimator):
+    def __init__(self, vectorizer, verbose=False):
+        self.vectorizer = vectorizer
+        self.verbose = verbose
+
+    def fit(self, X, y=None):
+        self.metadata = X
+        return self._fit_vectorizer(X)
+
+    @abstractmethod
+    def _fit_vectorizer(self, X):
+        pass
+
+    @abstractmethod
+    def _compute_scores(self, X):
+        pass
+
+    def predict(self, X):
+
+        t0 = time.time()
+        #scores = self.vectorizer.transform([X]).toarray().squeeze()
+        scores = self._compute_scores(X)
+        idx_scores = [(idx, score) for idx, score in enumerate(scores)]
+        best_idx_scores = OrderedDict(sorted(idx_scores, key=(lambda tup: tup[1]), reverse=True)[:self.top_n])
+        closest_docs_indices = list(best_idx_scores.keys())
+
+        # inspired from https://github.com/facebookresearch/DrQA/blob/50d0e49bb77fe0c6e881efb4b6fe2e61d3f92509/scripts/reader/interactive.py#L63
+        if self.verbose:
+            rank = 1
+            table = prettytable.PrettyTable(["rank", "index", "title"])
+            for i in range(len(closest_docs_indices)):
+                index = closest_docs_indices[i]
+                if self.paragraphs:
+                    article_index = self.paragraphs[int(index)]["index"]
+                    title = self.metadata.iloc[int(article_index)]["title"]
+                else:
+                    title = self.metadata.iloc[int(index)]["title"]
+                table.add_row([rank, index, title])
+                rank += 1
+            print(table)
+            print("Time: {} seconds".format(round(time.time() - t0, 5)))
+
+        return best_idx_scores
+
+
+
+class TfidfRetriever(BaseRetriever):
     """
     A scikit-learn estimator for TfidfRetriever. Trains a tf-idf matrix from a corpus
     of documents then finds the most N similar documents of a given input document by
@@ -74,7 +122,7 @@ class TfidfRetriever(BaseEstimator):
 
     >>> retriever = TfidfRetriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
     >>> retriever.fit(X=df['content'])
-    >>> closest_docs_indices = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
+    >>> best_idx_scores = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
 
     >>> paragraphs = []
     >>> for index, row in tqdm(df.iterrows()):
@@ -83,7 +131,7 @@ class TfidfRetriever(BaseEstimator):
 
     >>> retriever = TfidfRetriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
     >>> retriever.fit(X=[paragraph['context'] for paragraph in paragraphs])
-    >>> closest_docs_indices = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
+    >>> best_idx_scores = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
 
     """
 
@@ -102,23 +150,7 @@ class TfidfRetriever(BaseEstimator):
         top_n=20,
         verbose=False,
     ):
-
-        self.lowercase = lowercase
-        self.preprocessor = preprocessor
-        self.tokenizer = tokenizer
-        self.stop_words = stop_words
-        self.token_pattern = token_pattern
-        self.ngram_range = ngram_range
-        self.max_df = max_df
-        self.min_df = min_df
-        self.vocabulary = vocabulary
-        self.paragraphs = paragraphs
-        self.top_n = top_n
-        self.verbose = verbose
-
-    def fit(self, X, y=None):
-
-        self.vectorizer = TfidfVectorizer(
+        vectorizer = TfidfVectorizer(
             lowercase=self.lowercase,
             preprocessor=self.preprocessor,
             tokenizer=self.tokenizer,
@@ -129,39 +161,19 @@ class TfidfRetriever(BaseEstimator):
             min_df=self.min_df,
             vocabulary=self.vocabulary,
         )
-        self.tfidf_matrix = self.vectorizer.fit_transform(X)
+        super().__init__(vectorizer, verbose)
 
+    def _fit_vectorizer(self, X, y=None):
+        self.tfidf_matrix = self.vectorizer.fit_transform(X['content'])
         return self
 
-    def predict(self, X, metadata):
-
-        t0 = time.time()
+    def _compute_scores(self, X):
         question_vector = self.vectorizer.transform([X])
-        scores = pd.DataFrame(self.tfidf_matrix.dot(question_vector.T).toarray())
-        closest_docs_indices = (
-            scores.sort_values(by=0, ascending=False).index[: self.top_n].values
-        )
-
-        # inspired from https://github.com/facebookresearch/DrQA/blob/50d0e49bb77fe0c6e881efb4b6fe2e61d3f92509/scripts/reader/interactive.py#L63
-        if self.verbose:
-            rank = 1
-            table = prettytable.PrettyTable(["rank", "index", "title"])
-            for i in range(len(closest_docs_indices)):
-                index = closest_docs_indices[i]
-                if self.paragraphs:
-                    article_index = self.paragraphs[int(index)]["index"]
-                    title = metadata.iloc[int(article_index)]["title"]
-                else:
-                    title = metadata.iloc[int(index)]["title"]
-                table.add_row([rank, index, title])
-                rank += 1
-            print(table)
-            print("Time: {} seconds".format(round(time.time() - t0, 5)))
-
-        return closest_docs_indices
+        scores = self.tfidf_matrix.dot(question_vector.T).toarray()
+        return scores
 
 
-class BM25Retriever(BaseEstimator):
+class BM25Retriever(BaseRetriever):
     """
     A scikit-learn estimator for BM25Retriever. Trains a matrix based on BM25 statistics
     from a corpus of documents then finds the most N similar documents of a given input
@@ -280,9 +292,7 @@ class BM25Retriever(BaseEstimator):
         self.b = b
         self.floor = floor
 
-    def fit(self, X, y=None):
-
-        self.vectorizer = BM25Vectorizer(
+        vectorizer = BM25Vectorizer(
             lowercase=self.lowercase,
             preprocessor=self.preprocessor,
             tokenizer=self.tokenizer,
@@ -296,31 +306,12 @@ class BM25Retriever(BaseEstimator):
             b=self.b,
             floor=self.floor,
         )
-        self.vectorizer.fit(X)
+        super().__init__(vectorizer, verbose)
 
+    def _fit_vectorizer(self, X, y=None):
+        self.vectorizer.fit(X['content'])
         return self
 
-    def predict(self, X, metadata):
-
-        t0 = time.time()
-        scores = pd.DataFrame(self.vectorizer.transform([X]).toarray().squeeze())
-        closest_docs_indices = (
-            scores.sort_values(by=0, ascending=False).index[: self.top_n].values
-        )
-
-        if self.verbose:
-            rank = 1
-            table = prettytable.PrettyTable(["rank", "index", "title"])
-            for i in range(len(closest_docs_indices)):
-                index = closest_docs_indices[i]
-                if self.paragraphs:
-                    article_index = self.paragraphs[int(index)]["index"]
-                    title = metadata.iloc[int(article_index)]["title"]
-                else:
-                    title = metadata.iloc[int(index)]["title"]
-                table.add_row([rank, index, title])
-                rank += 1
-            print(table)
-            print("Time: {} seconds".format(round(time.time() - t0, 5)))
-
-        return closest_docs_indices
+    def _compute_scores(self, X):
+        scores = self.vectorizer.transform([X]).toarray().squeeze()
+        return scores

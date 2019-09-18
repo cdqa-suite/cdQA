@@ -106,7 +106,7 @@ class QAPipeline(BaseEstimator):
         else:
             self.metadata = self._expand_paragraphs(X)
 
-        self.retriever.fit(self.metadata["content"])
+        self.retriever.fit(self.metadata)
 
         return self
 
@@ -149,10 +149,10 @@ class QAPipeline(BaseEstimator):
 
         """
         if isinstance(X, str):
-            closest_docs_indices = self.retriever.predict(X, metadata=self.metadata)
+            best_idx_scores = self.retriever.predict(X)
             squad_examples = generate_squad_examples(
                 question=X,
-                closest_docs_indices=closest_docs_indices,
+                best_idx_scores=best_idx_scores,
                 metadata=self.metadata,
                 retrieve_by_doc=self.retrieve_by_doc,
             )
@@ -165,12 +165,12 @@ class QAPipeline(BaseEstimator):
         elif isinstance(X, list):
             predictions = []
             for query in X:
-                closest_docs_indices = self.retriever.predict(
-                    query, metadata=self.metadata
+                best_idx_scores = self.retriever.predict(
+                    query
                 )
                 squad_examples = generate_squad_examples(
                     question=query,
-                    closest_docs_indices=closest_docs_indices,
+                    best_idx_scores=best_idx_scores,
                     metadata=self.metadata,
                 )
                 examples, features = self.processor_predict.fit_transform(
