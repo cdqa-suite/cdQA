@@ -198,7 +198,10 @@ def _read_entry_parallel(args_tuple):
         for qa in paragraph["qas"]:
             qas_id = qa["id"]
             question_text = qa["question"]
-            retriever_score = qa["retriever_score"]
+            try:
+                retriever_score = qa["retriever_score"]
+            except KeyError:
+                retriever_score = None
             start_position = None
             end_position = None
             orig_answer_text = None

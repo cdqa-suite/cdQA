@@ -13,7 +13,7 @@ def test_processor_functions():
     doc_stride = 128
     is_training = False
     verbose = False
-    n_jobs = -1
+    n_jobs = 1
 
     examples = read_squad_examples(
         "./data/SQuAD_1.1/dev-v1.1.json",
