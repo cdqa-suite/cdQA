@@ -125,7 +125,13 @@ class QAPipeline(BaseEstimator):
 
         return self
 
-    def predict(self, X=None, n_predictions=None, return_pred_list=False):
+    def predict(
+        self,
+        X=None,
+        n_predictions=None,
+        retriever_score_weight=0.35,
+        return_all_preds=False,
+    ):
         """ Compute prediction of an answer to a question
 
         Parameters
@@ -151,7 +157,8 @@ class QAPipeline(BaseEstimator):
             prediction = self.reader.predict(
                 X=(examples, features),
                 n_predictions=n_predictions,
-                return_pred_list=return_pred_list,
+                retriever_score_weight=retriever_score_weight,
+                return_all_preds=return_all_preds,
             )
             return prediction
 

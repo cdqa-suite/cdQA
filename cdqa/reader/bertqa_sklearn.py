@@ -580,6 +580,7 @@ def write_predictions(
     verbose_logging,
     version_2_with_negative,
     null_score_diff_threshold,
+    retriever_score_weight,
     n_predictions=None,
 ):
     """
@@ -785,11 +786,9 @@ def write_predictions(
         best_dict["title"] = example.title
         best_dict["paragraph"] = example.paragraph
         best_dict["retriever_score"] = example.retriever_score
-        # TODO: include lambda in the parameters
-        lbd = 0
-        best_dict["final_score"] = (1 - lbd) * (
+        best_dict["final_score"] = (1 - retriever_score_weight) * (
             best_dict["start_logit"] + best_dict["end_logit"]
-        ) + lbd * best_dict["retriever_score"]
+        ) + retriever_score_weight * best_dict["retriever_score"]
         final_predictions.append(best_dict)
 
     final_predictions_sorted = sorted(
@@ -1439,7 +1438,9 @@ class BertQA(BaseEstimator):
 
         return self
 
-    def predict(self, X, n_predictions=None, return_pred_list=False):
+    def predict(
+        self, X, n_predictions=None, retriever_score_weight=0.35, return_all_preds=False
+    ):
 
         eval_examples, eval_features = X
         if self.verbose_logging:
@@ -1518,6 +1519,7 @@ class BertQA(BaseEstimator):
             self.verbose_logging,
             self.version_2_with_negative,
             self.null_score_diff_threshold,
+            retriever_score_weight,
             n_predictions,
         )
 
@@ -1526,7 +1528,7 @@ class BertQA(BaseEstimator):
 
         best_prediction, final_predictions = result_tuple
 
-        if return_pred_list:
+        if return_all_preds:
             return final_predictions
 
         return best_prediction
