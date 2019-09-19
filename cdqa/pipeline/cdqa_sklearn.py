@@ -84,7 +84,6 @@ class QAPipeline(BaseEstimator):
 
         self.processor_train = BertProcessor(is_training=True, **kwargs_processor)
 
-        self.processor_predict = BertProcessor(is_training=False, **kwargs_processor)
 
         self.retriever = retriever_class(**kwargs_retriever)
 

@@ -127,11 +127,6 @@ def evaluate_pipeline(
         Pipeline to be evaluated
     annotated_json: str
         path to json file in SQuAD format with annotated questions and answers
-    output_dir: str
-        path to directory where results and predictions will be saved. If None,
-        no file will be saved
-    verbose: boolean
-        whether the result should be printed or not
 
     Returns
     -------
