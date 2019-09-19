@@ -44,6 +44,6 @@ class Test_converter:
         df = md_converter(directory_path=self.assets_folder)
         self.df_converter_check(df)
 
-    def test_pdf_converter(self):
+    def test_pdf_converter(self, line_paragraph=False):
         df = pdf_converter(directory_path=self.assets_folder)
         self.df_converter_check(df)

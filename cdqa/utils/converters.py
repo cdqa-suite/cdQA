@@ -129,7 +129,7 @@ def generate_squad_examples(question, best_idx_scores, metadata, retrieve_by_doc
     return squad_examples
 
 
-def pdf_converter(directory_path):
+def pdf_converter(directory_path, line_paragraph=False):
     list_file = os.listdir(directory_path)
     list_pdf = []
     for file in list_file:
@@ -141,12 +141,39 @@ def pdf_converter(directory_path):
             df.loc[i] = [pdf, None]
             raw = parser.from_file(os.path.join(directory_path, pdf))
             s = raw["content"]
-            paragraphs = re.split(u"\n(?=\u2028|[A-Z-0-9])", s)
+            paragraphs = re.split("\n(?=\u2028|[A-Z-0-9])", s)
             list_par = []
-            for p in paragraphs:
-                if len(p) >= 200:
-                    list_par.append(p.replace("\n", ""))
-                df.loc[i, "paragraphs"] = list_par
+            line_para = ""
+            if line_paragraph:
+                for p in paragraphs:
+                    if len(p) >= 200:
+                        if line_para:
+                            list_par.append(line_para)
+                            line_para = ""
+                            list_par.append(p.replace("\n", ""))
+                        else:
+                            list_par.append(p.replace("\n", ""))
+                    else:
+                        line = p
+                        if not line.isspace():
+                            line = line.replace("\n", "").strip()
+                            line_para = line_para.replace("\n", "").strip()
+                            line_para = line_para + f" {line}"
+                            continue
+                        else:
+                            continue
+                    df.loc[i, "paragraphs"] = list_par
+                else:
+                    if line_para:
+                        line_para = line_para.replace("\n", "").strip()
+                        list_par.append(line_para)
+                    df.loc[i, "paragraphs"] = list_par
+            else:
+                for p in paragraphs:
+                    if len(p) >= 200:
+                        list_par.append(p.replace("\n", ""))
+                    df.loc[i, "paragraphs"] = list_par
+
         except:
             print("Unexpected error:", sys.exc_info()[0])
             print("Unable to process file {}".format(pdf))
