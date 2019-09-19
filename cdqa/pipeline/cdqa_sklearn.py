@@ -146,7 +146,7 @@ class QAPipeline(BaseEstimator):
             The weight of retriever score in the final score used for prediction.
             Given retriever score and reader average of start and end logits, the final score used for ranking is:
 
-            retriever_score_weight * retriever_score + (1 - retriever_score_weight) * (reader_avg_logit)
+            final_score = retriever_score_weight * retriever_score + (1 - retriever_score_weight) * (reader_avg_logit)
 
         return_all_preds: boolean (default: False)
             whether to return a list of all predictions done by the Reader or not
