@@ -201,7 +201,7 @@ def _read_entry_parallel(args_tuple):
             try:
                 retriever_score = qa["retriever_score"]
             except KeyError:
-                retriever_score = None
+                retriever_score = 0
             start_position = None
             end_position = None
             orig_answer_text = None
