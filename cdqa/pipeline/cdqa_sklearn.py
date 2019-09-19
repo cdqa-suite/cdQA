@@ -139,34 +139,52 @@ class QAPipeline(BaseEstimator):
         X: str
             Sample (question) to perform a prediction on
 
+        n_predictions: int or None (default: None).
+            Number of returned predictions. If None, only one prediction is return
+
+        retriever_score_weight: float (default: 0.35).
+            The weight of retriever score in the final score used for prediction.
+            Given retriever score and reader average of start and end logits, the final score used for ranking is:
+
+            retriever_score_weight * retriever_score + (1 - retriever_score_weight) * (reader_avg_logit)
+
+        return_all_preds: boolean (default: False)
+            whether to return a list of all predictions done by the Reader or not
+
         Returns
         -------
-        If X is str
+        if return_all_preds is False:
         prediction: tuple (answer, title, paragraph, score/logit)
 
-        """
-        if isinstance(X, str):
-            best_idx_scores = self.retriever.predict(X)
-            squad_examples = generate_squad_examples(
-                question=X,
-                best_idx_scores=best_idx_scores,
-                metadata=self.metadata,
-                retrieve_by_doc=self.retrieve_by_doc,
-            )
-            examples, features = self.processor_predict.fit_transform(X=squad_examples)
-            prediction = self.reader.predict(
-                X=(examples, features),
-                n_predictions=n_predictions,
-                retriever_score_weight=retriever_score_weight,
-                return_all_preds=return_all_preds,
-            )
-            return prediction
+        if return_all_preds is True:
+        List of dictionnaries with all metadada of all answers outputted by the Reader
+        given the question.
 
-        else:
+        """
+
+        if not isinstance(X, str):
             raise TypeError(
-                "The input is not a string. \
-                            Please provide a string as input."
+                "The input is not a string. Please provide a string as input."
             )
+        if not (
+            isinstance(n_predictions, int) or n_predictions is None or n_predictions < 1
+        ):
+            raise TypeError("n_predictions should be a positive Integer or None")
+        best_idx_scores = self.retriever.predict(X)
+        squad_examples = generate_squad_examples(
+            question=X,
+            best_idx_scores=best_idx_scores,
+            metadata=self.metadata,
+            retrieve_by_doc=self.retrieve_by_doc,
+        )
+        examples, features = self.processor_predict.fit_transform(X=squad_examples)
+        prediction = self.reader.predict(
+            X=(examples, features),
+            n_predictions=n_predictions,
+            retriever_score_weight=retriever_score_weight,
+            return_all_preds=return_all_preds,
+        )
+        return prediction
 
     def to(self, device):
         """ Send reader to CPU if device=='cpu' or to GPU if device=='cuda'
