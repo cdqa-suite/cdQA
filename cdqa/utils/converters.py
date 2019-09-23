@@ -157,11 +157,13 @@ def pdf_converter(directory_path, include_line_breaks=False):
             df.loc[i] = [pdf, None]
             raw = parser.from_file(os.path.join(directory_path, pdf))
             s = raw["content"]
-            paragraphs = re.split(u"\n(?=\u2028|[A-Z-0-9])", s)
+            paragraphs = re.split("\n(?=\u2028|[A-Z-0-9])", s)
             list_par = []
-            temp_para = ""  #varible that stores paras with length<200 (considered as a line)
+            temp_para = (
+                ""
+            )  # varible that stores paras with length<200 (considered as a line)
             for p in paragraphs:
-                if not p.isspace():  #checking if para is not only spaces
+                if not p.isspace():  # checking if para is not only spaces
                     if include_line_breaks:
                         """
                         If include_line_breaks is True, the condition
@@ -175,10 +177,12 @@ def pdf_converter(directory_path, include_line_breaks=False):
                             """
                             if temp_para:
                                 list_par.append(temp_para.strip())
-                                temp_para = ""  # reset temp_para for new lines to be concatenated
-                                list_par.append(p.replace(
-                                    "\n",
-                                    ""))  #append current para with len>200
+                                temp_para = (
+                                    ""
+                                )  # reset temp_para for new lines to be concatenated
+                                list_par.append(
+                                    p.replace("\n", "")
+                                )  # append current para with len>200
                             else:
                                 list_par.append(p.replace("\n", ""))
                         else:

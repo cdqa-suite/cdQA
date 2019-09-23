@@ -168,6 +168,7 @@ class BM25Vectorizer(CountVectorizer):
 
         This is only available if no vocabulary was given.
     """
+
     def __init__(
         self,
         input="content",
