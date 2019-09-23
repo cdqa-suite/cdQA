@@ -34,7 +34,8 @@ class Test_converter:
         # replace assertions by conditions
         if not df.shape == (3, 2):
             errors.append("resulting dataframe has unexpected shape.")
-        if not (isinstance(df.paragraphs[0][0], str) and isinstance(df.title[0], str)):
+        if not (isinstance(df.paragraphs[0][0], str)
+                and isinstance(df.title[0], str)):
             errors.append("paragraph column content has wrong format.")
         if include_line_breaks:
             para_len = [len(df.paragraphs[i]) for i in range(df.shape[0])]
@@ -49,7 +50,7 @@ class Test_converter:
         df = md_converter(directory_path=self.assets_folder)
         self.df_converter_check(df)
 
-    def test_pdf_converter(self):
+    def test_pdf_converter(self, line_paragraph=False):
         df = pdf_converter(directory_path=self.assets_folder)
         self.df_converter_check(df)
         df_line_para = pdf_converter(
