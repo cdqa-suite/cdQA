@@ -50,10 +50,9 @@ class Test_converter:
         df = md_converter(directory_path=self.assets_folder)
         self.df_converter_check(df)
 
-    def test_pdf_converter(self, line_paragraph=False):
+    def test_pdf_converter(self):
         df = pdf_converter(directory_path=self.assets_folder)
         self.df_converter_check(df)
-        df_line_para = pdf_converter(
-            directory_path=self.assets_folder, include_line_breaks=True
-        )
+        df_line_para = pdf_converter(directory_path=self.assets_folder,
+                                     include_line_breaks=True)
         self.df_converter_check(df_line_para, True)
