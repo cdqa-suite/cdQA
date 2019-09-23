@@ -123,7 +123,29 @@ def generate_squad_examples(question, closest_docs_indices, metadata, retrieve_b
     return squad_examples
 
 
-def pdf_converter(directory_path, line_paragraph=False):
+def pdf_converter(directory_path, include_line_breaks=False):
+    """
+    Function to convert PDFs to Dataframe with columns as title & paragraphs.
+
+    Parameters
+    ----------
+    include_line_breaks: bool
+
+    Returns
+    -------------
+    df : Dataframe
+
+
+    Description
+    -----------------
+    If include_line_breaks is set to True, paragraphs with character length
+    less than 200 will be considered a line. Lines before or after each
+    paragraph (length greater than 200) will be appened to one single
+    paragraph to form the list of paragraphs in Dataframe.
+
+    Else paragraphs are append directly to form the list.
+
+    """
     list_file = os.listdir(directory_path)
     list_pdf = []
     for file in list_file:
@@ -135,39 +157,50 @@ def pdf_converter(directory_path, line_paragraph=False):
             df.loc[i] = [pdf, None]
             raw = parser.from_file(os.path.join(directory_path, pdf))
             s = raw["content"]
-            paragraphs = re.split("\n(?=\u2028|[A-Z-0-9])", s)
+            paragraphs = re.split(u"\n(?=\u2028|[A-Z-0-9])", s)
             list_par = []
-            line_para = ""
-            if line_paragraph:
-                for p in paragraphs:
-                    if len(p) >= 200:
-                        if line_para:
-                            list_par.append(line_para)
-                            line_para = ""
-                            list_par.append(p.replace("\n", ""))
+            temp_para = ""  #varible that stores paras with length<200 (considered as a line)
+            for p in paragraphs:
+                if not p.isspace():  #checking if para is not only spaces
+                    if include_line_breaks:
+                        """
+                        If include_line_breaks is True, the condition
+                        will check on leght of paragraph.
+                        """
+                        if len(p) >= 200:
+                            """
+                            Before appending we check if variable
+                            temp_para is not empty which holds para with
+                            length<200 before current paragraph variable p
+                            """
+                            if temp_para:
+                                list_par.append(temp_para.strip())
+                                temp_para = ""  # reset temp_para for new lines to be concatenated
+                                list_par.append(p.replace(
+                                    "\n",
+                                    ""))  #append current para with len>200
+                            else:
+                                list_par.append(p.replace("\n", ""))
                         else:
-                            list_par.append(p.replace("\n", ""))
+                            """
+                            else paragraph p (line) is appended to temp_para
+                            """
+                            line = p.replace("\n", " ").strip()
+                            temp_para = temp_para + f" {line}"
+                            continue
                     else:
-                        line = p
-                        if not line.isspace():
-                            line = line.replace("\n", "").strip()
-                            line_para = line_para.replace("\n", "").strip()
-                            line_para = line_para + f" {line}"
-                            continue
-                        else:
-                            continue
-                    df.loc[i, "paragraphs"] = list_par
-                else:
-                    if line_para:
-                        line_para = line_para.replace("\n", "").strip()
-                        list_par.append(line_para)
-                    df.loc[i, "paragraphs"] = list_par
-            else:
-                for p in paragraphs:
-                    if len(p) >= 200:
+                        """
+                        If include_line_breaks is set to False
+                        appending paragraph p as is to list_para
+                        """
                         list_par.append(p.replace("\n", ""))
-                    df.loc[i, "paragraphs"] = list_par
+                else:
+                    continue
+            else:
+                if temp_para:
+                    list_par.append(temp_para.strip())
 
+            df.loc[i, "paragraphs"] = list_par
         except:
             print("Unexpected error:", sys.exc_info()[0])
             print("Unable to process file {}".format(pdf))
