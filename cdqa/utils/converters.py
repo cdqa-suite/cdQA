@@ -129,14 +129,20 @@ def generate_squad_examples(question, best_idx_scores, metadata, retrieve_by_doc
     return squad_examples
 
 
-def pdf_converter(directory_path, include_line_breaks=False, min_length=200):
+def pdf_converter(directory_path, min_length=200, include_line_breaks=False):
     """
     Function to convert PDFs to Dataframe with columns as title & paragraphs.
 
     Parameters
     ----------
-    include_line_breaks: bool
+
     min_length : integer
+        Minimum character length to be considered as a single paragraph
+
+    include_line_breaks: bool
+        To concatenate paragraphs less than min_length to a single paragraph
+
+
 
     Returns
     -------------
