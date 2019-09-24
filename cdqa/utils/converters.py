@@ -146,10 +146,10 @@ def pdf_converter(directory_path, include_line_breaks=False, min_length=200):
     Description
     -----------------
     If include_line_breaks is set to True, paragraphs with character length
-    less than min_length will be considered as a line. Lines before or
-    after each paragraph(length greater than or equal to min_length) will
-    be appended to a single paragraph to form the list of paragraphs in
-    Dataframe.
+    less than min_length (minimum character length of a paragraph) will be
+    considered as a line. Lines before or after each paragraph(length greater
+    than or equal to min_length) will be concatenated to a single paragraph to
+    form the list of paragraphs in Dataframe.
 
     Else paragraphs are appended directly to form the list.
 
@@ -167,7 +167,7 @@ def pdf_converter(directory_path, include_line_breaks=False, min_length=200):
             s = raw["content"]
             paragraphs = re.split("\n(?=\u2028|[A-Z-0-9])", s)
             list_par = []
-            temp_para = ""  # variable that stores paragraphss with length<min_length
+            temp_para = ""  # variable that stores paragraphs with length<min_length
             # (considered as a line)
             for p in paragraphs:
                 if not p.isspace():  # checking if paragraph is not only spaces
@@ -182,15 +182,15 @@ def pdf_converter(directory_path, include_line_breaks=False, min_length=200):
                                 )  # reset temp_para for new lines to be concatenated
                                 list_par.append(
                                     p.replace("\n", "")
-                                )  # append current para with len>min_length
+                                )  # append current paragraph with length>min_length
                             else:
                                 list_par.append(p.replace("\n", ""))
                         else:
-                            # paragraph p (line) is appended to temp_para
+                            # paragraph p (line) is concatenated to temp_para
                             line = p.replace("\n", " ").strip()
                             temp_para = temp_para + f" {line}"
                     else:
-                        # appending paragraph p as is to list_para
+                        # appending paragraph p as is to list_par
                         list_par.append(p.replace("\n", ""))
             else:
                 if temp_para:
