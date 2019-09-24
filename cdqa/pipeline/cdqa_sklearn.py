@@ -20,15 +20,16 @@ class QAPipeline(BaseEstimator):
 
     Parameters
     ----------
-    metadata: pandas.DataFrame
-        dataframe containing your corpus of documents metadata
-        header should be of format: title, paragraphs.
     reader: str (path to .joblib) or .joblib object of an instance of BertQA (BERT model with sklearn wrapper), optional
+
+    retriever: "bm25" or "tfidf"
+        The type of retriever
+
     retrieve_by_doc: bool (default: True). If Retriever will rank by documents
         or by paragraphs.
+
     kwargs: kwargs for BertQA(), BertProcessor(), TfidfRetriever() and BM25Retriever
         Please check documentation for these classes
-
 
     Examples
     --------
@@ -120,7 +121,7 @@ class QAPipeline(BaseEstimator):
 
         """
 
-        train_examples, train_features = self.processor_train.fit_transform(X)
+        train_examples, train_features = self.processor_train.fit_transform(data)
         self.reader.fit(X=(train_examples, train_features))
 
         return self

@@ -1257,19 +1257,6 @@ class BertQA(BaseEstimator):
         if self.output_dir and not os.path.exists(self.output_dir):
             os.makedirs(self.output_dir)
 
-        num_train_optimization_steps = (
-            int(
-                len(train_examples)
-                / self.train_batch_size
-                / self.gradient_accumulation_steps
-            )
-            * self.num_train_epochs
-        )
-        if self.local_rank != -1:
-            num_train_optimization_steps = (
-                num_train_optimization_steps // torch.distributed.get_world_size()
-            )
-
         if self.fp16:
             self.model.half()
         self.model.to(self.device)
@@ -1284,6 +1271,49 @@ class BertQA(BaseEstimator):
             self.model = DDP(self.model)
         elif self.n_gpu > 1:
             self.model = torch.nn.DataParallel(self.model)
+
+        global_step = 0
+
+        if self.verbose_logging:
+            logger.info("***** Running training *****")
+            logger.info("  Num orig examples = %d", len(train_examples))
+            logger.info("  Num split examples = %d", len(train_features))
+            logger.info("  Batch size = %d", self.train_batch_size)
+            logger.info("  Num steps = %d", num_train_optimization_steps)
+        all_input_ids = torch.tensor(
+            [f.input_ids for f in train_features], dtype=torch.long
+        )
+        all_input_mask = torch.tensor(
+            [f.input_mask for f in train_features], dtype=torch.long
+        )
+        all_segment_ids = torch.tensor(
+            [f.segment_ids for f in train_features], dtype=torch.long
+        )
+        all_start_positions = torch.tensor(
+            [f.start_position for f in train_features], dtype=torch.long
+        )
+        all_end_positions = torch.tensor(
+            [f.end_position for f in train_features], dtype=torch.long
+        )
+        train_data = TensorDataset(
+            all_input_ids,
+            all_input_mask,
+            all_segment_ids,
+            all_start_positions,
+            all_end_positions,
+        )
+        if self.local_rank == -1:
+            train_sampler = RandomSampler(train_data)
+        else:
+            train_sampler = DistributedSampler(train_data)
+        train_dataloader = DataLoader(
+            train_data, sampler=train_sampler, batch_size=self.train_batch_size
+        )
+
+        num_train_optimization_steps = len(train_dataloader) // self.gradient_accumulation_steps * self.num_train_epochs
+
+        if self.local_rank != -1:
+            num_train_optimization_steps = num_train_optimization_steps // torch.distributed.get_world_size()
 
         # Prepare optimizer
         param_optimizer = list(self.model.named_parameters())
@@ -1341,44 +1371,6 @@ class BertQA(BaseEstimator):
                 warmup=self.warmup_proportion,
                 t_total=num_train_optimization_steps,
             )
-
-        global_step = 0
-
-        if self.verbose_logging:
-            logger.info("***** Running training *****")
-            logger.info("  Num orig examples = %d", len(train_examples))
-            logger.info("  Num split examples = %d", len(train_features))
-            logger.info("  Batch size = %d", self.train_batch_size)
-            logger.info("  Num steps = %d", num_train_optimization_steps)
-        all_input_ids = torch.tensor(
-            [f.input_ids for f in train_features], dtype=torch.long
-        )
-        all_input_mask = torch.tensor(
-            [f.input_mask for f in train_features], dtype=torch.long
-        )
-        all_segment_ids = torch.tensor(
-            [f.segment_ids for f in train_features], dtype=torch.long
-        )
-        all_start_positions = torch.tensor(
-            [f.start_position for f in train_features], dtype=torch.long
-        )
-        all_end_positions = torch.tensor(
-            [f.end_position for f in train_features], dtype=torch.long
-        )
-        train_data = TensorDataset(
-            all_input_ids,
-            all_input_mask,
-            all_segment_ids,
-            all_start_positions,
-            all_end_positions,
-        )
-        if self.local_rank == -1:
-            train_sampler = RandomSampler(train_data)
-        else:
-            train_sampler = DistributedSampler(train_data)
-        train_dataloader = DataLoader(
-            train_data, sampler=train_sampler, batch_size=self.train_batch_size
-        )
 
         self.model.train()
         for _ in trange(int(self.num_train_epochs), desc="Epoch"):
