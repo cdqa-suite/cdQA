@@ -129,13 +129,14 @@ def generate_squad_examples(question, best_idx_scores, metadata, retrieve_by_doc
     return squad_examples
 
 
-def pdf_converter(directory_path, include_line_breaks=False):
+def pdf_converter(directory_path, include_line_breaks=False, min_length=200):
     """
     Function to convert PDFs to Dataframe with columns as title & paragraphs.
 
     Parameters
     ----------
     include_line_breaks: bool
+    min_length : integer
 
     Returns
     -------------
@@ -145,11 +146,12 @@ def pdf_converter(directory_path, include_line_breaks=False):
     Description
     -----------------
     If include_line_breaks is set to True, paragraphs with character length
-    less than 200 will be considered a line. Lines before or after each
-    paragraph (length greater than 200) will be appened to one single
-    paragraph to form the list of paragraphs in Dataframe.
+    less than min_length will be considered as a line. Lines before or
+    after each paragraph(length greater than or equal to min_length) will
+    be appended to a single paragraph to form the list of paragraphs in
+    Dataframe.
 
-    Else paragraphs are append directly to form the list.
+    Else paragraphs are appended directly to form the list.
 
     """
     list_file = os.listdir(directory_path)
@@ -165,47 +167,31 @@ def pdf_converter(directory_path, include_line_breaks=False):
             s = raw["content"]
             paragraphs = re.split("\n(?=\u2028|[A-Z-0-9])", s)
             list_par = []
-            temp_para = (
-                ""
-            )  # varible that stores paras with length<200 (considered as a line)
+            temp_para = ""  # variable that stores paragraphss with length<min_length
+            # (considered as a line)
             for p in paragraphs:
-                if not p.isspace():  # checking if para is not only spaces
-                    if include_line_breaks:
-                        """
-                        If include_line_breaks is True, the condition
-                        will check on leght of paragraph.
-                        """
-                        if len(p) >= 200:
-                            """
-                            Before appending we check if variable
-                            temp_para is not empty which holds para with
-                            length<200 before current paragraph variable p
-                            """
+                if not p.isspace():  # checking if paragraph is not only spaces
+                    if include_line_breaks:  # if True, check length of paragraph
+                        if len(p) >= min_length:
                             if temp_para:
+                                # if True, append temp_para which holds concatenated
+                                # lines to form a paragraph before current paragraph p
                                 list_par.append(temp_para.strip())
                                 temp_para = (
                                     ""
                                 )  # reset temp_para for new lines to be concatenated
                                 list_par.append(
                                     p.replace("\n", "")
-                                )  # append current para with len>200
+                                )  # append current para with len>min_length
                             else:
                                 list_par.append(p.replace("\n", ""))
                         else:
-                            """
-                            else paragraph p (line) is appended to temp_para
-                            """
+                            # paragraph p (line) is appended to temp_para
                             line = p.replace("\n", " ").strip()
                             temp_para = temp_para + f" {line}"
-                            continue
                     else:
-                        """
-                        If include_line_breaks is set to False
-                        appending paragraph p as is to list_para
-                        """
+                        # appending paragraph p as is to list_para
                         list_par.append(p.replace("\n", ""))
-                else:
-                    continue
             else:
                 if temp_para:
                     list_par.append(temp_para.strip())
