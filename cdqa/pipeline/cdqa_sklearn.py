@@ -90,33 +90,33 @@ class QAPipeline(BaseEstimator):
 
         self.retrieve_by_doc = retrieve_by_doc
 
-    def fit_retriever(self, X=None, y=None):
+    def fit_retriever(self, df: pd.DataFrame = None):
         """ Fit the QAPipeline retriever to a list of documents in a dataframe.
-         Parameters
+        Parameters
         ----------
-        X: pandas.Dataframe
+        df: pandas.Dataframe
             Dataframe with the following columns: "title", "paragraphs"
         """
 
         if self.retrieve_by_doc:
-            self.metadata = X
+            self.metadata = df
             self.metadata["content"] = self.metadata["paragraphs"].apply(
                 lambda x: " ".join(x)
             )
         else:
-            self.metadata = self._expand_paragraphs(X)
+            self.metadata = self._expand_paragraphs(df)
 
         self.retriever.fit(self.metadata)
 
         return self
 
-    def fit_reader(self, X=None, y=None):
+    def fit_reader(self, data=None):
         """ Fit the QAPipeline retriever to a list of documents in a dataframe.
 
         Parameters
         ----------
-        X: pandas.Dataframe
-            Dataframe with the following columns: "title", "paragraphs"
+        data: dict str-path to json file
+             Annotated dataset in squad-like for Reader training
 
         """
 
@@ -127,10 +127,10 @@ class QAPipeline(BaseEstimator):
 
     def predict(
         self,
-        X=None,
-        n_predictions=None,
-        retriever_score_weight=0.35,
-        return_all_preds=False,
+        query: str = None,
+        n_predictions: int = None,
+        retriever_score_weight: float = 0.35,
+        return_all_preds: bool = False,
     ):
         """ Compute prediction of an answer to a question
 
@@ -162,7 +162,7 @@ class QAPipeline(BaseEstimator):
 
         """
 
-        if not isinstance(X, str):
+        if not isinstance(query, str):
             raise TypeError(
                 "The input is not a string. Please provide a string as input."
             )
@@ -170,9 +170,9 @@ class QAPipeline(BaseEstimator):
             isinstance(n_predictions, int) or n_predictions is None or n_predictions < 1
         ):
             raise TypeError("n_predictions should be a positive Integer or None")
-        best_idx_scores = self.retriever.predict(X)
+        best_idx_scores = self.retriever.predict(query)
         squad_examples = generate_squad_examples(
-            question=X,
+            question=query,
             best_idx_scores=best_idx_scores,
             metadata=self.metadata,
             retrieve_by_doc=self.retrieve_by_doc,

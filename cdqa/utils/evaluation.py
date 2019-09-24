@@ -217,8 +217,8 @@ def _pipeline_predictions(cdqa_pipeline, queries, n_predictions=None):
     all_predictions = dict()
     for id, query in tqdm(queries):
         if n_predictions is None:
-            all_predictions[id] = cdqa_pipeline.predict(X=query)[0]
+            all_predictions[id] = cdqa_pipeline.predict(query)[0]
         else:
-            preds = cdqa_pipeline.predict(X=query, n_predictions=n_predictions)
+            preds = cdqa_pipeline.predict(query, n_predictions=n_predictions)
             all_predictions[id] = [pred[0] for pred in preds]
     return all_predictions

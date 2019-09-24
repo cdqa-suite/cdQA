@@ -48,7 +48,7 @@ def test_evaluate_pipeline():
         json.dump(test_data, f)
 
     cdqa_pipeline = QAPipeline(reader="./models/bert_qa_vCPU-sklearn.joblib", n_jobs=-1)
-    cdqa_pipeline.fit_retriever(X=df)
+    cdqa_pipeline.fit_retriever(df)
     if torch.cuda.is_available():
         cdqa_pipeline.cuda()
 

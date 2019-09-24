@@ -21,26 +21,45 @@ class BaseRetriever(BaseEstimator, ABC):
         self.top_n = top_n
         self.verbose = verbose
 
-    def fit(self, X, y=None):
-        self.metadata = X
-        return self._fit_vectorizer(X)
+    def fit(self, df: pd.DataFrame, y=None):
+        """
+        Fit the retriever to a list of documents or paragraphs
+
+        Parameters
+        ----------
+        df: pandas.DataFrame object with all documents
+        """
+        self.metadata = df
+        return self._fit_vectorizer(df)
 
     @abstractmethod
-    def _fit_vectorizer(self, X):
+    def _fit_vectorizer(self, df):
         pass
 
     @abstractmethod
-    def _compute_scores(self, X):
+    def _compute_scores(self, query):
         pass
 
-    def predict(self, X):
+    def predict(self, query: str) -> OrderedDict:
+        """
+        Compute the top_n closest documents given a query
+
+        Parameters
+        ----------
+        query: str
+
+        Returns
+        -------
+        best_idx_scores: OrderedDict
+            Dictionnaire with top_n best scores and idices of the documents as keys
+
+        """
         t0 = time.time()
-        scores = self._compute_scores(X)
+        scores = self._compute_scores(query)
         idx_scores = [(idx, score) for idx, score in enumerate(scores)]
         best_idx_scores = OrderedDict(
             sorted(idx_scores, key=(lambda tup: tup[1]), reverse=True)[: self.top_n]
         )
-        closest_docs_indices = list(best_idx_scores.keys())
 
         # inspired from https://github.com/facebookresearch/DrQA/blob/50d0e49bb77fe0c6e881efb4b6fe2e61d3f92509/scripts/reader/interactive.py#L63
         if self.verbose:
@@ -169,12 +188,12 @@ class TfidfRetriever(BaseRetriever):
         )
         super().__init__(vectorizer, top_n, verbose)
 
-    def _fit_vectorizer(self, X, y=None):
-        self.tfidf_matrix = self.vectorizer.fit_transform(X["content"])
+    def _fit_vectorizer(self, df, y=None):
+        self.tfidf_matrix = self.vectorizer.fit_transform(df["content"])
         return self
 
-    def _compute_scores(self, X):
-        question_vector = self.vectorizer.transform([X])
+    def _compute_scores(self, query):
+        question_vector = self.vectorizer.transform([query])
         scores = self.tfidf_matrix.dot(question_vector.T).toarray()
         return scores
 
@@ -249,8 +268,8 @@ class BM25Retriever(BaseRetriever):
     >>> from cdqa.retriever import BM25Retriever
 
     >>> retriever = BM25Retriever(ngram_range=(1, 2), max_df=0.85, stop_words='english')
-    >>> retriever.fit(X=df)
-    >>> best_idx_scores = retriever.predict(X='Since when does the the Excellence Program of BNP Paribas exist?')
+    >>> retriever.fit(df=df)
+    >>> best_idx_scores = retriever.predict(query='Since when does the the Excellence Program of BNP Paribas exist?')
 
     """
 
@@ -301,10 +320,11 @@ class BM25Retriever(BaseRetriever):
         )
         super().__init__(vectorizer, top_n, verbose)
 
-    def _fit_vectorizer(self, X, y=None):
-        self.vectorizer.fit(X["content"])
+    def _fit_vectorizer(self, df, y=None):
+        self.bm25_matrix = self.vectorizer.fit_transform(df["content"])
         return self
 
-    def _compute_scores(self, X):
-        scores = self.vectorizer.transform([X]).toarray().squeeze()
+    def _compute_scores(self, query):
+        question_vector = self.vectorizer.transform([query], is_query=True)
+        scores = self.bm25_matrix.dot(question_vector.T).toarray()
         return scores
