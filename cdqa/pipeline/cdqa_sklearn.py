@@ -25,8 +25,8 @@ class QAPipeline(BaseEstimator):
     retriever: "bm25" or "tfidf"
         The type of retriever
 
-    retrieve_by_doc: bool (default: True). If Retriever will rank by documents
-        or by paragraphs.
+    retrieve_by_doc: bool (default: False). Rank individual paragraphs by default.
+        Set to True to rank whole documents instead.
 
     kwargs: kwargs for BertQA(), BertProcessor(), TfidfRetriever() and BM25Retriever()
         Please check documentation for these classes
