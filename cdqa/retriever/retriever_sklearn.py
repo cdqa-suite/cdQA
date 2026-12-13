@@ -123,7 +123,7 @@ class TfidfRetriever(BaseRetriever):
         strictly lower than the given threshold. This value is also called cut-off
         in the literature. If float, the parameter represents a proportion of
         documents, integer absolute counts. This parameter is ignored if vocabulary
-        is not None. (default is 1)
+        is not None. (default is 2)
     vocabulary : Mapping or iterable, optional
         Either a Mapping (e.g., a dict) where keys are terms and values are indices
         in the feature matrix, or an iterable over terms. If not given, a vocabulary
@@ -241,7 +241,7 @@ class BM25Retriever(BaseRetriever):
         strictly lower than the given threshold. This value is also called cut-off
         in the literature. If float, the parameter represents a proportion of
         documents, integer absolute counts. This parameter is ignored if vocabulary
-        is not None. (default is 1)
+        is not None. (default is 2)
     vocabulary : Mapping or iterable, optional
         Either a Mapping (e.g., a dict) where keys are terms and values are indices
         in the feature matrix, or an iterable over terms. If not given, a vocabulary
